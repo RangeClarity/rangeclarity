@@ -1,0 +1,156 @@
+{
+  "schema": "rc1-pine-dev-loop/state@0.1",
+  "current_iteration": 3,
+  "iteration_label": "iteration-003-patch-d1",
+  "target_file": "pine/rangeclarity_beta_demo.pine",
+  "target_file_tracked": false,
+  "default_display_mode": "Essential",
+  "repo_root": "C:\\Users\\USER\\Claude\\Projects\\RangeClarity",
+  "branch": "landing-mobile-cta-polish",
+  "last_status": "patch-d1-implemented-awaiting-tradingview-qa",
+  "last_updated": "2026-07-01T19:36:00Z",
+  "patch_implemented": true,
+  "score_logic_changed": false,
+  "current_state_node": "S8-awaiting-tradingview-qa",
+  "current_target_sha256": "cdce77f1fb4c688e93aaca676bc06427f9117530ca3f9713a4bfcabb610b320e",
+  "current_target_lines": 791,
+  "iteration_003": {
+    "label": "iteration-003-patch-d1",
+    "type": "display-only-diagnostic",
+    "report": "reports/pine-dev-loop/iteration-003-patch-d1.md",
+    "before_snapshot": "reports/pine-dev-loop/baselines/iteration-003-before-rangeclarity_beta_demo.pine",
+    "after_snapshot": "reports/pine-dev-loop/baselines/iteration-003-after-rangeclarity_beta_demo.pine",
+    "before_sha256": "8feb81ba101ac16f27cfbdce164b00a75d3f0fa978026790f95e81f8c15bc989",
+    "after_sha256": "cdce77f1fb4c688e93aaca676bc06427f9117530ca3f9713a4bfcabb610b320e",
+    "lines_before": 770,
+    "lines_after": 791,
+    "changes": [
+      "Improved missingPiece copy (binding-lens ordered, existing vars only)",
+      "Added display-only proDiagnostic string",
+      "Added one Pro/Debug-only 'Limiter' dashboard row (table.cell, not a chart object)"
+    ],
+    "essential_rows": 4,
+    "score_logic_changed": false,
+    "new_chart_objects": false,
+    "obj_counts": {"label.new": 3, "box.new": 1, "line.new": 3, "polyline.new": 1, "table.new": 1},
+    "htf_rs_regimeband_added": false,
+    "open_design_question": "Pro added a Limiter row (now 10 content rows) rather than replacing Zone Quality; AntiGravity to decide keep-both vs swap."
+  },
+  "iteration_002_1": {
+    "label": "iteration-002.1-validator-hygiene",
+    "type": "validator-hygiene",
+    "report": "reports/pine-dev-loop/iteration-002_1-validator-hygiene.md",
+    "before_sha256": "2085bfcd16a730e74aca0fd8668fb4843a0b795dfac602d62d479b9a5be7cddb",
+    "after_sha256": "8feb81ba101ac16f27cfbdce164b00a75d3f0fa978026790f95e81f8c15bc989",
+    "lines_before": 768,
+    "lines_after": 770,
+    "score_logic_changed": false,
+    "expected_validator": "Errors 0 / Warnings 0 / Hints 2 (unverified - Mac rc pine validate not runnable here)"
+  },
+  "iteration_002": {
+    "label": "iteration-002-card-v2",
+    "type": "visual-only",
+    "report": "reports/pine-dev-loop/iteration-002-card-v2.md",
+    "after_sha256": "2085bfcd16a730e74aca0fd8668fb4843a0b795dfac602d62d479b9a5be7cddb",
+    "lines_after": 768,
+    "score_logic_changed": false
+  },
+  "iteration_001": {
+    "label": "iteration-001-patch-c1",
+    "type": "visual-only",
+    "report": "reports/pine-dev-loop/iteration-001-patch-c1.md",
+    "after_sha256": "e9aa627731a13b2aef46230d2ab00f7b8ccf46562553bf0daa3a938dae2019a2",
+    "lines_after": 764,
+    "score_logic_changed": false
+  },
+  "baseline_snapshot": {
+    "file": "reports/pine-dev-loop/baselines/iteration-000-rangeclarity_beta_demo.pine",
+    "manifest": "reports/pine-dev-loop/baselines/iteration-000-baseline-manifest.md",
+    "sha256": "99b57f4f03410b73d979c5ad171729dca50b8796994b365313175ec5f7cf411b",
+    "lines": 760
+  },
+  "open_mismatches": [
+    {
+      "id": "F-001",
+      "category": "F",
+      "title": "CLEAR rarity / false-confidence not yet empirically validated in TradingView",
+      "severity": "major",
+      "status": "open-needs-manual-qa"
+    },
+    {
+      "id": "PROC-001",
+      "category": "B",
+      "title": "Target Pine file untracked; baseline snapshots created each iteration",
+      "severity": "minor",
+      "status": "baseline-snapshotted",
+      "resolved": "2026-07-01"
+    },
+    {
+      "id": "I-001",
+      "category": "I",
+      "title": "Clarity Mark visibility + Dashboard Card v2",
+      "severity": "polish",
+      "status": "card-v2-implemented-awaiting-screenshot-review"
+    },
+    {
+      "id": "D1-001",
+      "category": "D",
+      "title": "Missing-to-Clear diagnostic depth (Patch D1): improved missingPiece + Pro/Debug Limiter row",
+      "severity": "polish",
+      "status": "patch-d1-implemented-awaiting-screenshot-review"
+    }
+  ],
+  "deferred_validator_hints": [
+    {"id": "HINT-mainReason", "line": 412, "note": "mainReason still declared but unused; Patch D1 used a fresh proDiagnostic rather than wiring mainReason in. Left in place per instruction; available for a future richer Missing-to-Clear pass."},
+    {"id": "HINT-pSlow", "line": 521, "note": "pSlow declared but never used; harmless, untouched. (Line shifted 503 -> 521 after D1 added lines above it.)"}
+  ],
+  "approvals_needed": [
+    "TradingView QA + Mac rc pine validate (expect 0/0/2) sign-off for iterations 001 -> 003",
+    "AntiGravity: Pro density decision - keep Limiter + Zone Quality, or swap Limiter in for Zone Quality",
+    "Any change to score logic (clearMin/watchMin/slopeMin/cap*/clearVeto/rcScore/rcState)",
+    "Commit of iterations 001 -> 003 (only after Dean approves)"
+  ],
+  "patch_d_candidates": [
+    "HTF Alignment",
+    "Relative Strength",
+    "Regime Band / Clarity Weather Layer",
+    "Better State History Strip",
+    "Missing-to-Clear v2 (richer, could wire in mainReason)"
+  ],
+  "artifacts": {
+    "docs": [
+      "docs/pine-dev-loop/rc1-pine-development-loop.md",
+      "docs/pine-dev-loop/mismatch-taxonomy.md",
+      "docs/pine-dev-loop/reference-policy.md",
+      "docs/pine-dev-loop/success-gates.md",
+      "docs/pine-dev-loop/tradingview-qa-protocol.md"
+    ],
+    "reports": [
+      "reports/pine-dev-loop/iteration-000-baseline.md",
+      "reports/pine-dev-loop/iteration-001-patch-c1.md",
+      "reports/pine-dev-loop/iteration-002-card-v2.md",
+      "reports/pine-dev-loop/iteration-002_1-validator-hygiene.md",
+      "reports/pine-dev-loop/iteration-003-patch-d1.md",
+      "reports/pine-dev-loop/state.json"
+    ],
+    "baselines": [
+      "reports/pine-dev-loop/baselines/iteration-000-rangeclarity_beta_demo.pine",
+      "reports/pine-dev-loop/baselines/iteration-000-baseline-manifest.md",
+      "reports/pine-dev-loop/baselines/iteration-001-before-rangeclarity_beta_demo.pine",
+      "reports/pine-dev-loop/baselines/iteration-001-after-rangeclarity_beta_demo.pine",
+      "reports/pine-dev-loop/baselines/iteration-002-before-rangeclarity_beta_demo.pine",
+      "reports/pine-dev-loop/baselines/iteration-002-after-rangeclarity_beta_demo.pine",
+      "reports/pine-dev-loop/baselines/iteration-002_1-before-rangeclarity_beta_demo.pine",
+      "reports/pine-dev-loop/baselines/iteration-002_1-after-rangeclarity_beta_demo.pine",
+      "reports/pine-dev-loop/baselines/iteration-003-before-rangeclarity_beta_demo.pine",
+      "reports/pine-dev-loop/baselines/iteration-003-after-rangeclarity_beta_demo.pine"
+    ],
+    "prompts": [
+      "prompts/pine-dev-loop/codex-review-latest.md",
+      "prompts/pine-dev-loop/antigravity-visual-review-latest.md",
+      "prompts/pine-dev-loop/claude-patch-template.md"
+    ]
+  },
+  "next_action": "TradingView QA for Patch D1 across META/CRWD/MSFT/NVO/PGY/ALM/LMND/SPY/NVDA 1D + AVGO 1D + MSTR 1W + META 1W + SPX 1W, all 3 modes. Confirm: Essential exactly 4 rows with more-specific Missing Piece; Pro Limiter row calm; Debug caps align with Limiter; rcScore/rcStateCode unchanged vs pre-patch; CLEAR still rare. Also run Mac rc pine validate (expect 0/0/2). See reports/pine-dev-loop/iteration-003-patch-d1.md.",
+  "git_policy": "no add -A, no commit, no push, no force-push; explicit paths only when Dean approves"
+}
