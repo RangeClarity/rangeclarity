@@ -57,6 +57,14 @@ export default function FreeAccessPage() {
             Want live triage on your own charts? <Link href="/beta" style={{ color: "var(--accent)" }}>Get Beta Access &rarr;</Link>
           </p>
           <p className={styles.payNote} style={{ marginTop: "0.9rem" }}>
+            Follow RangeClarity on X for product updates, release notes, and build notes:{" "}
+            <a href="https://x.com/GetRangeClarity" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)" }}>
+              x.com/GetRangeClarity &rarr;
+            </a>
+            <br />Free Preview does not include private Beta Desk access &mdash; that&rsquo;s a paid-beta
+            benefit granted after payment confirmation and review.
+          </p>
+          <p className={styles.payNote} style={{ marginTop: "0.9rem" }}>
             RangeClarity is an educational market-structure visualization tool. No financial advice,
             no buy/sell signals, no predictions, no guaranteed results.
           </p>

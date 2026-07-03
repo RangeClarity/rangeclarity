@@ -119,8 +119,9 @@ export function notifyAdminFreeAccess(
     `User confirmation email: ${userConfirmationStatus}`,
     "",
     "ACTION: Free Preview is lead / product-update capture only. Do NOT grant invite-only",
-    "TradingView indicator access for this signup. Add the email to the preview updates list;",
-    "the TradingView username is kept on file in case they later join the paid beta.",
+    "TradingView indicator access and do NOT grant private Beta Desk access for this signup.",
+    "Add the email to the preview updates list; the TradingView username is kept on file in",
+    "case they later join the paid beta.",
   ].join("\n");
   const html = `
     <div style="margin:0;background:#05080d;color:#e7eef8;font-family:Inter,Arial,sans-serif;padding:28px;">
@@ -169,12 +170,16 @@ export function confirmUserFreeAccess(req: FreeAccessRequest): Promise<SendResul
     "",
     "To be clear about what the Free Preview is NOT: it does not include live TradingView",
     "access, and no invite-only indicator is added to your TradingView account on the free tier.",
+    "It also does not include private Beta Desk access — that is a paid-beta benefit granted",
+    "after payment confirmation and manual review.",
     "",
     `We kept your TradingView username on file (${req.tradingViewUsername}) in case you later`,
     "join the paid beta — live chart triage is part of the paid beta, with checkout hosted by",
     "Lemon Squeezy and TradingView access granted manually after payment confirmation and review.",
     "",
     `Ready for live triage on your own charts? ${siteUrl()}/beta`,
+    "",
+    "Follow the build on X: https://x.com/GetRangeClarity",
     "",
     "RangeClarity is a market-structure visualization tool. It does not provide financial advice, buy/sell signals, predictions, or guaranteed results.",
     "",
@@ -201,10 +206,13 @@ export function confirmUserFreeAccess(req: FreeAccessRequest): Promise<SendResul
             <div style="margin-top:8px;font-size:13px;line-height:1.55;color:#91a4b8;">Kept in case you later join the paid beta — invite-only access is granted to this exact username.</div>
           </div>
           <p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#c8d6e3;">
-            Ready for live triage on your own charts? The paid beta is the path: checkout is hosted by Lemon Squeezy, and TradingView access is granted manually after payment confirmation and review.
+            Ready for live triage on your own charts? The paid beta is the path: checkout is hosted by Lemon Squeezy, and TradingView access is granted manually after payment confirmation and review. The Free Preview does not include private Beta Desk access.
           </p>
           <p style="margin:0 0 18px;">
             <a href="${escapeHtml(`${siteUrl()}/beta`)}" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#35f0d0;color:#04210f;font-weight:700;text-decoration:none;">Get Beta Access</a>
+          </p>
+          <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#9fb1c3;">
+            Follow the build on X: <a href="https://x.com/GetRangeClarity" style="color:#35f0d0;">x.com/GetRangeClarity</a> — product updates, release notes, and RangeClarity thinking.
           </p>
           <p style="margin:20px 0 0;padding:14px 16px;border-radius:14px;background:#071018;color:#9fb1c3;font-size:13px;line-height:1.55;">
             RangeClarity is an educational market-structure visualization tool. No financial advice. No buy/sell signals. No predictions. No guaranteed results.
@@ -241,12 +249,19 @@ export function confirmUserBetaSignup(signup: BetaSignup): Promise<SendResult> {
         "",
         "After payment confirmation, TradingView access is reviewed and granted manually —",
         "usually within 24-48 hours during beta. Your access begins once your invite is added.",
+        "",
+        "After payment confirmation and manual review, you may also receive access to the",
+        "private RangeClarity Beta Desk — used for onboarding, setup help, product feedback,",
+        "and calibration examples. The invite is sent manually; it is not instant.",
       ]
     : [
-        "Free Preview is preview only: docs, sample Report Cards, and product updates.",
-        "It does not include live TradingView access or the invite-only indicator.",
+        "Free Preview is preview only: preview notes, sample Report Card previews, and product",
+        "updates. It does not include live TradingView access, the invite-only indicator, or",
+        "private Beta Desk access.",
         "",
         `Ready for live triage on your own charts? ${siteUrl()}/beta`,
+        "",
+        "Follow the build on X: https://x.com/GetRangeClarity",
       ];
   const body = [
     "Hi,",
@@ -295,6 +310,9 @@ export function confirmUserBetaSignup(signup: BetaSignup): Promise<SendResult> {
           }
           <p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#c8d6e3;">
             Your access begins once your invite is added. If your TradingView username is not exact, reply to this email with the correct username.
+          </p>
+          <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#9fb1c3;">
+            After payment confirmation and manual review, you may also receive access to the private RangeClarity Beta Desk — onboarding, setup help, product feedback, and calibration examples. The invite is sent manually; it is not instant.
           </p>`
               : `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#c8d6e3;">
             Free Preview is preview only: docs, sample Report Cards, and product updates. It does
@@ -340,8 +358,9 @@ export function notifyAdminBetaSignup(
     `User confirmation email: ${userConfirmationStatus}`,
     "",
     "ACTION: for paid plans, verify the Lemon Squeezy payment is confirmed BEFORE granting",
-    "invite-only TradingView access. Free Preview signups get product updates only — do not",
-    "grant invite-only access on the free tier.",
+    "invite-only TradingView access. After payment confirmation and manual review, send the",
+    "private Beta Desk invite manually when appropriate. Free Preview signups get product",
+    "updates only — do not grant invite-only access or Private Beta Desk access on the free tier.",
   ].join("\n");
   const html = `
     <div style="margin:0;background:#05080d;color:#e7eef8;font-family:Inter,Arial,sans-serif;padding:28px;">
@@ -368,8 +387,9 @@ export function notifyAdminBetaSignup(
           </table>
           <p style="margin:22px 0 0;padding:14px 16px;border-radius:12px;background:#0e1724;color:#d8e7f5;">
             Action: for paid plans, verify the Lemon Squeezy payment is confirmed <strong>before</strong> granting
-            invite-only TradingView access. Free Preview signups get product updates only — no invite-only
-            access on the free tier.
+            invite-only TradingView access; after confirmation and manual review, send the private Beta Desk
+            invite manually when appropriate. Free Preview signups get product updates only — no invite-only
+            access and no Private Beta Desk access on the free tier.
           </p>
         </div>
       </div>
@@ -403,6 +423,11 @@ export function sendAccessGrantedEmail(args: {
     "",
     `Onboarding guide: ${onboarding}`,
     "",
+    "You may also receive your private Beta Desk invite separately — it is sent manually and",
+    "is used for onboarding, setup help, product feedback, and calibration examples.",
+    "",
+    "Follow the build on X: https://x.com/GetRangeClarity",
+    "",
     "RangeClarity is an educational market-structure visualization tool. No financial advice, no buy/sell signals, no predictions, no guaranteed results.",
     "",
     "Thanks,",
@@ -434,6 +459,9 @@ export function sendAccessGrantedEmail(args: {
           </ol>
           <p style="margin:0 0 18px;">
             <a href="${onboarding}" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#35f0d0;color:#04210f;font-weight:700;text-decoration:none;">Open the onboarding guide</a>
+          </p>
+          <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#9fb1c3;">
+            You may also receive your private Beta Desk invite separately — sent manually, used for onboarding, setup help, product feedback, and calibration examples. Follow the build on X: <a href="https://x.com/GetRangeClarity" style="color:#35f0d0;">x.com/GetRangeClarity</a>
           </p>
           <p style="margin:20px 0 0;padding:14px 16px;border-radius:14px;background:#071018;color:#9fb1c3;font-size:13px;line-height:1.55;">
             RangeClarity is an educational market-structure visualization tool. No financial advice. No buy/sell signals. No predictions. No guaranteed results.

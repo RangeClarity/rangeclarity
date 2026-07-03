@@ -30,6 +30,18 @@ export const metadata: Metadata = {
   },
 };
 
+/** Beta Desk glyph — quiet console mark, muted indigo. Not the Discord logo. */
+function DeskGlyph({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="13" rx="2" stroke="currentColor" strokeWidth="2" />
+      <path d="M8 21 h8" stroke="currentColor" strokeWidth="2" />
+      <path d="M8.6 10.4 l1.8 1.8 -1.8 1.8 -1.8 -1.8 Z" fill="currentColor" />
+      <path d="M15.4 10.4 l1.8 1.8 -1.8 1.8 -1.8 -1.8 Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 /** Minimal geometric fox seal — intelligence mark, not mascot. */
 function FoxSeal({ size = 24, className }: { size?: number; className?: string }) {
   return (
@@ -128,6 +140,7 @@ export default async function BetaAccessDesk({
                 <li>Beta availability updates</li>
                 <li className={styles.passOff}>No live TradingView access</li>
                 <li className={styles.passOff}>No invite-only indicator access</li>
+                <li className={styles.passOff}>No Private Beta Desk access</li>
                 <li className={styles.passOff}>No checkout, no trial</li>
               </ul>
               <a href="/beta/free-access" className={`${styles.btn} ${styles.passCta}`}>
@@ -153,7 +166,10 @@ export default async function BetaAccessDesk({
                 <li>Setup guide</li>
                 <li>10-Chart Attention Journal</li>
                 <li>SKIP / WATCH / CLEAR orientation</li>
-                <li>Hosted Lemon Squeezy checkout</li>
+                <li className={styles.passDesk}>
+                  <span className={styles.passDeskIco}><DeskGlyph /></span>
+                  Private Beta Desk access after review
+                </li>
               </ul>
               <a href="/beta?plan=beta_29#join" className={`${styles.btn} ${styles.btnPrimary} ${styles.passCta}`}>
                 Get Standard Beta
@@ -175,7 +191,10 @@ export default async function BetaAccessDesk({
                 <li>Everything in Standard Beta</li>
                 <li>Sample Report Card Pack</li>
                 <li>Founder Calibration Notes</li>
-                <li>Priority beta feedback review</li>
+                <li className={styles.passDesk}>
+                  <span className={styles.passDeskIco}><DeskGlyph /></span>
+                  Private Beta Desk access + priority feedback review
+                </li>
                 <li>Deeper setup guidance</li>
                 <li>Earlier product iteration notes</li>
               </ul>
@@ -225,6 +244,20 @@ export default async function BetaAccessDesk({
               <li className={styles.payNote}>4. Your beta materials &mdash; setup guide + 10-Chart Attention Journal (Standard); plus Report Card Pack, Calibration Notes, and iteration notes (Extended).</li>
               <li className={styles.payNote}>5. Manual TradingView grant after review.</li>
             </ul>
+          </div>
+          <div className={styles.pay} style={{ marginTop: "1rem" }}>
+            <div className={styles.payHead}>
+              <div className={styles.kicker}>Private Beta Desk</div>
+              <span className={`${styles.tag} ${styles.tagOk}`}>Paid beta</span>
+            </div>
+            <p className={styles.payNote}>
+              Paid beta members may receive access to the private RangeClarity Beta Desk after
+              payment confirmation and manual review. Used for onboarding, setup help, product
+              feedback, and calibration examples.
+            </p>
+            <p className={styles.payNote} style={{ fontFamily: "var(--mono)", fontSize: "0.68rem", letterSpacing: "0.1em", textTransform: "uppercase" }}>
+              Not a signal room &middot; No market calls &middot; No trade ideas &middot; No charts to follow
+            </p>
           </div>
         </section>
 
@@ -327,6 +360,7 @@ export default async function BetaAccessDesk({
               <Link href="/privacy">Privacy</Link>
               <Link href="/beta/disclaimer">Disclaimer</Link>
               <Link href="/beta/feedback">Feedback</Link>
+              <a href="https://x.com/GetRangeClarity" target="_blank" rel="noopener noreferrer">X ↗</a>
             </div>
           </div>
         </footer>

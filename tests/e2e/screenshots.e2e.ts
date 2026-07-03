@@ -19,9 +19,30 @@ for (const shot of SHOTS) {
     // Let fonts/late layout settle briefly; animations on the homepage run
     // once and settle on their final state.
     await page.waitForTimeout(1200);
-    await page.screenshot({
-      path: testInfo.outputPath(`screens/${testInfo.project.name}-${shot.name}.png`),
-      fullPage: true,
-    });
+    const path = testInfo.outputPath(`screens/${testInfo.project.name}-${shot.name}.png`);
+    const isMobileProject = testInfo.project.name.toLowerCase().includes("mobile");
+
+    if (isMobileProject) {
+      const viewport = page.viewportSize();
+      if (!viewport) {
+        throw new Error("Mobile screenshot requires a viewport size.");
+      }
+      const documentHeight = await page.evaluate(() =>
+        Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
+      );
+
+      await page.screenshot({
+        path,
+        clip: {
+          x: 0,
+          y: 0,
+          width: viewport.width,
+          height: Math.min(viewport.height * 3, documentHeight),
+        },
+      });
+      return;
+    }
+
+    await page.screenshot({ path, fullPage: true });
   });
 }

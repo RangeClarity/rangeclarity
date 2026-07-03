@@ -23,6 +23,30 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+const X_URL = "https://x.com/GetRangeClarity";
+
+/** Simple X glyph — two clean strokes in the house line style. */
+function XGlyph({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 4 L20 20 M20 4 L4 20" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" />
+    </svg>
+  );
+}
+
+/** Beta Desk glyph — quiet console mark with fox-eye dots. No brand mimicry. */
+function DeskGlyph({ size = 18, eyeColor }: { size?: number; eyeColor?: string }) {
+  const eyes = eyeColor ?? "var(--gAmber, #E8A13D)";
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="13" rx="2" stroke="currentColor" strokeWidth="2" />
+      <path d="M8 21 h8" stroke="currentColor" strokeWidth="2" />
+      <path d="M8.6 10.4 l1.8 1.8 -1.8 1.8 -1.8 -1.8 Z" fill={eyes} />
+      <path d="M15.4 10.4 l1.8 1.8 -1.8 1.8 -1.8 -1.8 Z" fill={eyes} />
+    </svg>
+  );
+}
+
 const FAQS: { q: string; a: string }[] = [
   {
     q: "Does RangeClarity give signals?",
@@ -120,57 +144,79 @@ export default function ClarityGatePrototype() {
         </div>
       </section>
 
-      {/* 2 — Report Card proof */}
+      {/* 2 — Anatomy of a RangeClarity verdict */}
       <section className={`${styles.container} ${styles.section}`} id="output">
-        <span className={styles.eyebrow}>The machine&rsquo;s output</span>
-        <h2 className={styles.h2}>One verdict. Four lines.</h2>
+        <span className={styles.eyebrow}>Anatomy of a verdict</span>
+        <h2 className={styles.h2}>Every verdict comes with a reason.</h2>
         <p className={styles.lead}>
-          Whatever passes the gate resolves into the same Report Card — a classification with the
-          reason attached, never an instruction.
+          RangeClarity does not stop at SKIP / WATCH / CLEAR. Every output includes the blocker,
+          the phase, and whether the move is already too stretched to study.
         </p>
-        <div className={styles.proofGrid}>
-          <div className={styles.card}>
+        <div className={styles.anatStage}>
+          {/* left — the product output, numbered */}
+          <div className={`${styles.card} ${styles.anatCard}`}>
             <div className={styles.cardHead}>
-              <span>Gate output · BTCUSD · 4H</span>
+              <span>RangeClarity Report Card</span>
               <span className={styles.watchTag}>WATCH</span>
             </div>
-            <div className={styles.cardRow}>
+            <div className={styles.anatRow}>
+              <span className={styles.anatNum}>01</span>
               <span className={styles.cardKey}>State</span>
               <span className={`${styles.cardVal} ${styles.cardValWatch}`}>WATCH</span>
             </div>
-            <div className={styles.cardRow}>
+            <div className={styles.anatRow}>
+              <span className={styles.anatNum}>02</span>
               <span className={styles.cardKey}>Missing Piece</span>
-              <span className={styles.cardVal}>Volatility shock unresolved</span>
+              <span className={styles.cardVal}>Participation unresolved</span>
             </div>
-            <div className={styles.cardRow}>
+            <div className={styles.anatRow}>
+              <span className={styles.anatNum}>03</span>
               <span className={styles.cardKey}>Phase</span>
               <span className={styles.cardVal}>Base reclaim</span>
             </div>
-            <div className={styles.cardRow}>
+            <div className={styles.anatRow}>
+              <span className={styles.anatNum}>04</span>
               <span className={styles.cardKey}>Chase</span>
-              <span className={styles.cardVal}>Contained</span>
+              <span className={styles.cardVal}>Elevated</span>
             </div>
             <FoxSeal className={styles.cardStamp} size={30} />
           </div>
-          <div className={styles.defList}>
-            <div className={styles.defItem}>
-              <span className={styles.defKey}>State</span>
-              <p>SKIP / WATCH / CLEAR — the attention verdict for this chart right now.</p>
+
+          {/* right — why each line matters */}
+          <div className={styles.anatCallouts}>
+            <div className={styles.anatCallout}>
+              <span className={styles.anatNum}>01</span>
+              <div>
+                <span className={styles.anatCalloutTitle}>State</span>
+                <p>The attention verdict. Should this chart even stay on your screen?</p>
+              </div>
             </div>
-            <div className={styles.defItem}>
-              <span className={styles.defKey}>Missing Piece</span>
-              <p>The structural blocker preventing higher clarity.</p>
+            <div className={styles.anatCallout}>
+              <span className={styles.anatNum}>02</span>
+              <div>
+                <span className={styles.anatCalloutTitle}>Missing Piece</span>
+                <p>The blocker. Why clarity is not higher yet.</p>
+              </div>
             </div>
-            <div className={styles.defItem}>
-              <span className={styles.defKey}>Phase</span>
-              <p>The structural phase the chart is currently moving through.</p>
+            <div className={styles.anatCallout}>
+              <span className={styles.anatNum}>03</span>
+              <div>
+                <span className={styles.anatCalloutTitle}>Phase</span>
+                <p>The structure context. Where the chart is in its current development.</p>
+              </div>
             </div>
-            <div className={styles.defItem}>
-              <span className={styles.defKey}>Chase</span>
-              <p>Whether the move is already stretched, or still clean enough to study.</p>
+            <div className={styles.anatCallout}>
+              <span className={styles.anatNum}>04</span>
+              <div>
+                <span className={styles.anatCalloutTitle}>Chase</span>
+                <p>The timing warning. Is the move already stretched?</p>
+              </div>
             </div>
           </div>
         </div>
+        <p className={styles.calloutBar}>
+          No instruction. No entry. No target. Just the reason behind the verdict.
+        </p>
       </section>
 
       {/* 3 — 10-chart recap */}
@@ -178,45 +224,166 @@ export default function ClarityGatePrototype() {
         <span className={styles.eyebrow}>The 10-chart scan</span>
         <h2 className={styles.h2}>Ten in. Seven rejected. Two watched. One clear.</h2>
         <p className={styles.lead}>
-          Most charts are noise. The gate says so, with the reason attached — its value is that it
-          says no, often. CLEAR is rare by design, and some scans produce none.
+          RangeClarity rejects weak attention first. CLEAR is rare by design &mdash; and some
+          scans produce none.
         </p>
-        <div className={styles.distBar} role="img" aria-label="Distribution of one scan: seven SKIP, two WATCH, one CLEAR">
-          {Array.from({ length: 7 }).map((_, i) => (
-            <span className={styles.distCell} key={`s${i}`} />
-          ))}
-          <span className={`${styles.distCell} ${styles.distWatch}`} />
-          <span className={`${styles.distCell} ${styles.distWatch}`} />
-          <span className={`${styles.distCell} ${styles.distClear}`} />
+        <div
+          className={styles.scanGroups}
+          role="img"
+          aria-label="One scan result, grouped: seven SKIP rejected, two WATCH under review, one rare CLEAR"
+        >
+          <div className={styles.scanGroup}>
+            <div className={styles.scanGroupHead}>
+              <b>SKIP &times; 7</b>
+              <span>Rejected</span>
+            </div>
+            <div className={styles.scanPills}>
+              {Array.from({ length: 7 }).map((_, i) => (
+                <span className={styles.pillSkip} key={`s${i}`}>SKIP</span>
+              ))}
+            </div>
+            <p className={styles.scanGroupCaption}>Rejected before focus is spent.</p>
+          </div>
+
+          <div className={`${styles.scanGroup} ${styles.scanGroupWatch}`}>
+            <div className={styles.scanGroupHead}>
+              <b>WATCH &times; 2</b>
+              <span>Under review</span>
+            </div>
+            <div className={styles.scanPills}>
+              <span className={styles.pillWatch}>WATCH</span>
+              <span className={styles.pillWatch}>WATCH</span>
+            </div>
+            <p className={styles.scanGroupCaption}>Structure forming, missing piece attached.</p>
+          </div>
+
+          <div className={`${styles.scanGroup} ${styles.scanGroupClear}`}>
+            <div className={styles.scanGroupHead}>
+              <b>CLEAR &times; 1</b>
+              <span>Rare</span>
+            </div>
+            <div className={styles.scanPills}>
+              <span className={styles.pillClear}>CLEAR</span>
+            </div>
+            <p className={styles.scanGroupCaption}>Rare attention pass, not an instruction.</p>
+          </div>
         </div>
-        <p className={styles.distLegend}>7 skip · 2 watch · 1 clear</p>
         <p className={styles.microNote}>
           Illustrative chart-state examples only. Not trading recommendations.
         </p>
       </section>
 
-      {/* 4 — Noise vs triage */}
+      {/* 4 — Noise vs triage: noise → compression → clarity.
+          Deliberately distinct from the hero (no queue, no beat, no verdict list). */}
       <section className={`${styles.container} ${styles.section}`}>
         <span className={styles.eyebrow}>Noise vs triage</span>
         <h2 className={styles.h2}>Most tools add. The gate subtracts.</h2>
-        <div className={styles.compareGrid}>
-          <div className={styles.comparePanel}>
-            <span className={styles.compareTitle}>The noisy scanner</span>
-            <ul className={styles.noiseList}>
-              <li>forty alerts before lunch</li>
-              <li>every candle treated as urgent</li>
-              <li>confidence you never asked for</li>
-              <li>no reason attached to anything</li>
-            </ul>
+        <p className={styles.lead}>
+          RangeClarity removes chart noise until only the attention decision remains.
+        </p>
+        <div className={styles.compareStage}>
+          {/* left — the noisy chart */}
+          <div className={styles.noisyPanel}>
+            <span className={styles.compareTitle}>The noisy chart</span>
+            <div className={styles.noisyChart} aria-hidden="true">
+              <svg viewBox="0 0 220 150" preserveAspectRatio="none" className={styles.noisySvg}>
+                {/* subtle grid */}
+                <g className={styles.nGrid}>
+                  <line x1="0" y1="28" x2="220" y2="28" />
+                  <line x1="0" y1="56" x2="220" y2="56" />
+                  <line x1="0" y1="84" x2="220" y2="84" />
+                  <line x1="44" y1="0" x2="44" y2="108" />
+                  <line x1="88" y1="0" x2="88" y2="108" />
+                  <line x1="132" y1="0" x2="132" y2="108" />
+                  <line x1="176" y1="0" x2="176" y2="108" />
+                </g>
+                {/* muted shaded zone with dashed range edges */}
+                <rect x="0" y="34" width="220" height="24" className={styles.nZone} />
+                <line x1="0" y1="34" x2="220" y2="34" className={styles.nLevel} />
+                <line x1="0" y1="58" x2="220" y2="58" className={styles.nLevel} />
+                {/* one main price path */}
+                <polyline
+                  points="0,74 20,66 36,78 54,58 72,68 92,48 110,60 128,44 148,54 166,40 188,50 220,42"
+                  className={styles.nMain}
+                />
+                {/* semi-transparent overlay lines */}
+                <polyline points="0,84 28,78 56,86 86,72 116,80 148,66 182,74 220,64" className={styles.nLineB} />
+                <polyline points="0,60 34,66 68,52 102,62 138,46 174,56 220,38" className={styles.nLineB} />
+                <polyline points="0,50 44,58 92,42 140,52 220,30" className={styles.nLineC} />
+                {/* oscillator strip */}
+                <line x1="0" y1="112" x2="220" y2="112" className={styles.nOscSep} />
+                <line x1="0" y1="131" x2="220" y2="131" className={styles.nOscMid} />
+                <polyline
+                  points="0,136 18,124 34,140 52,120 70,132 90,118 108,138 128,124 146,134 164,120 184,136 202,126 220,132"
+                  className={styles.nOsc}
+                />
+              </svg>
+              <span className={styles.nChip} style={{ left: "3%", top: "6%" }}>RSI</span>
+              <span className={styles.nChip} style={{ left: "27%", top: "12%", transform: "rotate(-2deg)" }}>MACD</span>
+              <span className={styles.nChip} style={{ left: "58%", top: "5%" }}>VWAP</span>
+              <span className={styles.nChip} style={{ left: "82%", top: "14%", transform: "rotate(2deg)" }}>Alert</span>
+              <span className={styles.nChip} style={{ left: "8%", top: "36%", transform: "rotate(1deg)" }}>Trendline</span>
+              <span className={styles.nChip} style={{ left: "46%", top: "30%" }}>Pattern?</span>
+              <span className={styles.nChip} style={{ left: "66%", top: "42%", transform: "rotate(-3deg)" }}>Volume Spike</span>
+              <span className={styles.nChip} style={{ left: "16%", top: "58%", transform: "rotate(-1deg)" }}>Breakout?</span>
+              <span className={styles.nChip} style={{ left: "52%", top: "62%" }}>Reversal?</span>
+              <span className={styles.nChip} style={{ left: "79%", top: "58%", transform: "rotate(2deg)" }}>Maybe</span>
+            </div>
+            <div className={styles.noisyAlerts} aria-hidden="true">
+              <span>&bull; alert: crossover detected (again)</span>
+              <span>&bull; alert: pattern maybe forming</span>
+            </div>
+            <p className={styles.metricRow} aria-label="12 overlays, 4 alerts, 0 decision">
+              <b>12</b> overlays <i>&middot;</i> <b>4</b> alerts <i>&middot;</i> <b>0</b> decision
+            </p>
+            <p className={styles.noisyCaption}>
+              More overlays. More alerts. More maybes.
+              <em>No reason attached.</em>
+            </p>
           </div>
-          <div className={`${styles.comparePanel} ${styles.comparePanelUs}`}>
-            <span className={styles.compareTitle}>RangeClarity</span>
-            <ul className={styles.clarityList}>
-              <li>One verdict per chart.</li>
-              <li>A reason attached, every time.</li>
-              <li>Silence when nothing matters.</li>
-              <li>Context, never commands.</li>
+
+          {/* middle — the filter core */}
+          <div className={styles.filterCore} aria-label="RangeClarity filter: structure, location, chase risk">
+            <span className={styles.filterTitle}>RangeClarity filter</span>
+            <svg viewBox="0 0 48 24" className={styles.filterConverge} aria-hidden="true">
+              <path d="M3 3 L24 22" />
+              <path d="M14 2 L24 22" />
+              <path d="M34 2 L24 22" />
+              <path d="M45 4 L24 22" />
+            </svg>
+            <span className={styles.filterLine} aria-hidden="true" />
+            <ul className={styles.filterChecks}>
+              <li>Structure</li>
+              <li>Location</li>
+              <li>Chase risk</li>
             </ul>
+            <p className={styles.filterNote}>
+              <b>Structure first.</b>
+              Weak pieces cap the score.
+              <br />
+              Permission, not prediction.
+            </p>
+          </div>
+
+          {/* right — one attention output */}
+          <div className={styles.outputCard}>
+            <span className={styles.compareTitle}>One attention output</span>
+            <div className={styles.outRows}>
+              <div className={styles.outRow}><span>State</span><b className={styles.outWatch}>WATCH</b></div>
+              <div className={styles.outRow}><span>Missing Piece</span><b>Participation</b></div>
+              <div className={`${styles.outRow} ${styles.outRowWide}`}><span>Reason</span><b>Structure forming, not confirmed.</b></div>
+              <div className={styles.outRow}><span>Chase</span><b>Elevated</b></div>
+              <div className={styles.outRow}><span>Instruction</span><b>None</b></div>
+            </div>
+            <div className={styles.outStates} aria-hidden="true">
+              <span className={styles.stSkip}>SKIP</span>
+              <span className={styles.stWatch}>WATCH</span>
+              <span className={styles.stClear}>CLEAR</span>
+            </div>
+            <p className={`${styles.metricRow} ${styles.metricRowOut}`} aria-label="1 verdict, 1 reason, 0 commands">
+              <b>1</b> verdict <i>&middot;</i> <b>1</b> reason <i>&middot;</i> <b>0</b> commands
+            </p>
+            <p className={styles.outFoot}>Context, never commands.</p>
           </div>
         </div>
       </section>
@@ -268,86 +435,61 @@ export default function ClarityGatePrototype() {
         </div>
       </section>
 
-      {/* 6.5 — Beta materials: static, non-advisory artifact previews */}
+      {/* 6.5 — The Beta Access Pack: premium deliverable cards */}
       <section className={`${styles.container} ${styles.section}`} id="materials">
-        <span className={styles.eyebrow}>Beta materials</span>
-        <h2 className={styles.h2}>Concrete artifacts. Zero market calls.</h2>
+        <span className={styles.eyebrow}>The Beta Access Pack</span>
+        <h2 className={styles.h2}>What you receive after beta access.</h2>
         <p className={styles.lead}>
-          The beta ships with working materials, not commentary. Generic examples below — no real
-          tickers, no outcomes, no trade direction.
+          Built to help you understand the attention filter — not to give signals, calls, or
+          trade ideas.
         </p>
         <div className={styles.artifactGrid}>
           <div className={styles.artifact}>
-            <span className={styles.artifactKicker}>Standard · 10-Chart Attention Journal</span>
+            <span className={styles.artifactKicker}>Standard</span>
+            <h3 className={styles.artifactTitle}>10-Chart Attention Journal</h3>
             <p className={styles.artifactIntro}>
-              Run a stricter first pass: record SKIP / WATCH / CLEAR before deeper review.
+              A simple practice sheet for reviewing charts through SKIP / WATCH / CLEAR before
+              taking them seriously.
             </p>
-            <div className={styles.journal}>
-              <div className={`${styles.journalRow} ${styles.journalHead}`}>
-                <span>Chart</span>
-                <span>State</span>
-                <span>Missing Piece</span>
-              </div>
-              <div className={styles.journalRow}>
-                <span>Chart 01</span>
-                <span className={styles.jSkip}>SKIP</span>
-                <span>structure unresolved</span>
-              </div>
-              <div className={styles.journalRow}>
-                <span>Chart 02</span>
-                <span className={styles.jWatch}>WATCH</span>
-                <span>participation missing</span>
-              </div>
-              <div className={styles.journalRow}>
-                <span>Chart 03</span>
-                <span className={styles.jSkip}>SKIP</span>
-                <span>stretched, late</span>
-              </div>
-            </div>
-            <p className={styles.artifactNote}>
-              Columns: Chart · RC State · Score band · Missing Piece · Phase · Chase · Attention
-              Decision · Notes.
-            </p>
+            <ul className={styles.packList}>
+              <li>Reject weak structure faster</li>
+              <li>Track what made a chart unclear</li>
+              <li>Build discipline around attention, not action</li>
+            </ul>
           </div>
 
           <div className={styles.artifact}>
-            <span className={styles.artifactKicker}>Extended · Sample Report Card Pack</span>
+            <span className={styles.artifactKicker}>Extended</span>
+            <h3 className={styles.artifactTitle}>Sample Report Card Pack</h3>
             <p className={styles.artifactIntro}>
-              Sample Report Cards show why a chart was labeled SKIP, WATCH, or CLEAR.
+              Example RangeClarity readings that show why a chart was labeled SKIP, WATCH, or
+              CLEAR.
             </p>
-            <div className={styles.journal}>
-              <div className={`${styles.journalRow} ${styles.journalHead}`}>
-                <span>Example Chart A</span>
-                <span className={styles.jWatch}>WATCH</span>
-                <span />
-              </div>
-              <div className={styles.sampleLine}><b>Missing Piece</b> Structure forming, not confirmed</div>
-              <div className={styles.sampleLine}><b>Phase</b> Early / unresolved</div>
-              <div className={styles.sampleLine}><b>Chase</b> Elevated</div>
-              <div className={styles.sampleLine}><b>Interpretation</b> Deserves monitoring, not action.</div>
-            </div>
-            <p className={styles.artifactNote}>
-              CLEAR means worth a closer look, not worth a trade.
-            </p>
+            <ul className={styles.packList}>
+              <li>Missing Piece</li>
+              <li>Phase</li>
+              <li>Chase risk</li>
+              <li>Interpretation notes</li>
+            </ul>
           </div>
 
           <div className={styles.artifact}>
-            <span className={styles.artifactKicker}>Extended · Founder Calibration Notes</span>
+            <span className={styles.artifactKicker}>Extended</span>
+            <h3 className={styles.artifactTitle}>Founder Calibration Notes</h3>
             <p className={styles.artifactIntro}>
-              How RangeClarity interprets chart clarity during beta — how SKIP, WATCH, and CLEAR
-              are read, what the product treats as noise, and how the attention filter is being
-              sharpened.
+              Short notes explaining how RangeClarity interprets clarity during beta.
             </p>
-            <blockquote className={styles.calibQuote}>
-              &ldquo;WATCH means the chart may deserve a place on your radar, but RangeClarity is
-              not confirming a trade. The missing piece matters more than the score.&rdquo;
-            </blockquote>
-            <p className={styles.artifactNote}>
-              Product calibration notes — not market commentary, trade ideas, charts to follow, or
-              trading advice.
-            </p>
+            <ul className={styles.packList}>
+              <li>What the product treats as noise</li>
+              <li>Why CLEAR stays rare</li>
+              <li>How the attention filter is being sharpened</li>
+            </ul>
           </div>
         </div>
+        <p className={styles.calloutBar}>
+          Product calibration only. No signals, market calls, entries, exits, targets, or
+          financial advice.
+        </p>
       </section>
 
       {/* 7 — Pricing + manual access strip */}
@@ -367,6 +509,7 @@ export default function ClarityGatePrototype() {
               <li>Limited sample Report Card previews</li>
               <li>Beta availability updates</li>
               <li className={styles.featOff}>No live TradingView access</li>
+              <li className={styles.featOff}>No Private Beta Desk access</li>
             </ul>
             <a className={`${styles.btn} ${styles.priceCta}`} href="/beta/free-access">
               See Free Preview
@@ -387,7 +530,10 @@ export default function ClarityGatePrototype() {
               <li>Setup guide</li>
               <li>10-Chart Attention Journal</li>
               <li>SKIP / WATCH / CLEAR orientation</li>
-              <li>Hosted Lemon Squeezy checkout</li>
+              <li className={styles.deskFeat}>
+                <span className={styles.deskIco}><DeskGlyph size={15} eyeColor="#8d87c9" /></span>
+                Private Beta Desk access after review
+              </li>
             </ul>
             <a
               className={`${styles.btn} ${styles.btnPrimary} ${styles.priceCta}`}
@@ -408,7 +554,10 @@ export default function ClarityGatePrototype() {
               <li>Everything in Standard Beta</li>
               <li>Sample Report Card Pack</li>
               <li>Founder Calibration Notes</li>
-              <li>Priority beta feedback review</li>
+              <li className={styles.deskFeat}>
+                <span className={styles.deskIco}><DeskGlyph size={15} eyeColor="#8d87c9" /></span>
+                Private Beta Desk access + priority feedback review
+              </li>
               <li>Deeper setup guidance</li>
               <li>Earlier product iteration notes</li>
             </ul>
@@ -454,6 +603,41 @@ export default function ClarityGatePrototype() {
             Checkout is hosted by Lemon Squeezy. TradingView access is granted manually after
             payment confirmation and review.
           </p>
+        </div>
+      </section>
+
+      {/* Connect — compact, secondary to the beta CTA */}
+      <section className={`${styles.container} ${styles.section}`}>
+        <span className={styles.eyebrow}>Connect</span>
+        <div className={styles.connectGrid}>
+          <a
+            className={styles.connectCard}
+            href={X_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className={styles.connectIcon}><XGlyph /></span>
+            <span>
+              <span className={styles.connectTitle}>Follow the build on X</span>
+              <span className={styles.connectCopy}>
+                Product updates, release notes, and RangeClarity thinking.
+              </span>
+            </span>
+          </a>
+          <div className={styles.connectCard}>
+            <span className={styles.connectIcon}><DeskGlyph /></span>
+            <span>
+              <span className={styles.connectTitle}>Private Beta Desk</span>
+              <span className={styles.connectCopy}>
+                Paid beta members may receive access after payment confirmation and manual
+                review. Used for onboarding, setup help, product feedback, and calibration
+                examples.
+              </span>
+              <span className={styles.connectNote}>
+                Not a signal room. No market calls. No trade ideas.
+              </span>
+            </span>
+          </div>
         </div>
       </section>
 

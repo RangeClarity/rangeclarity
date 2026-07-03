@@ -222,6 +222,11 @@
 .passList li::before { content: "◆"; font-size: 0.42rem; color: var(--accent); }
 .passList li.passOff { color: var(--fg-faint); }
 .passList li.passOff::before { color: var(--fg-faint); }
+/* Private Beta Desk benefit: icon-led, slightly elevated, muted indigo accent
+   (never Discord-blue, never amber — CTA stays the only gold element). */
+.passList li.passDesk { color: var(--fg); align-items: center; }
+.passList li.passDesk::before { content: none; }
+.passDeskIco { flex: none; display: inline-flex; align-items: center; color: #8d87c9; margin-right: 0.1rem; }
 .passCta { margin-top: 1.15rem; width: 100%; justify-content: center; }
 
 .steps4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; margin-top: 1.4rem; }
