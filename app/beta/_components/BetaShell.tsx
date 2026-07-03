@@ -1,4 +1,5 @@
 import Link from "next/link";
+import FoxSeal from "@/app/_components/FoxSeal";
 import styles from "../beta.module.css";
 
 /** Shared chrome (header + footer) for the beta doc routes. Server component. */
@@ -8,14 +9,14 @@ export default function BetaShell({ children }: { children: React.ReactNode }) {
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link href="/" className={styles.brand}>
-            <span className={styles.brandMark} />RangeClarity <small>Beta</small>
+            <FoxSeal className={styles.sealGlyph} size={22} />RangeClarity <small>Beta</small>
           </Link>
           <nav className={styles.headerNav}>
             <Link href="/beta/onboarding">Onboarding</Link>
             <Link href="/beta/how-to-use">How to use</Link>
             <Link href="/beta/tradingview-access">Access</Link>
             <Link href="/beta/faq">FAQ</Link>
-            <Link href="/beta" className={`${styles.btn} ${styles.btnPrimary}`}>Join the beta</Link>
+            <Link href="/beta" className={`${styles.btn} ${styles.btnPrimary}`}>Get Beta Access</Link>
           </nav>
         </div>
       </header>

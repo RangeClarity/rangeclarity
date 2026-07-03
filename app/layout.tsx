@@ -2,23 +2,23 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 const description =
-  "A clean TradingView dashboard for trend, support, resistance, range, location, and extension. No signals. No hype. Just chart clarity.";
+  "Most charts do not deserve attention today. RangeClarity is a chart-triage layer for TradingView — one verdict per chart, with the reason attached. Attention context, never trade instructions.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://rangeclarity.com"),
-  title: "RangeClarity - Clean chart context in seconds",
+  title: "RangeClarity — Chart triage for TradingView",
   description,
   applicationName: "RangeClarity",
   keywords: [
-    "TradingView dashboard",
+    "chart triage",
+    "TradingView indicator",
+    "market structure",
     "chart context",
     "support and resistance",
-    "trend",
     "range",
-    "ATR extension",
   ],
   openGraph: {
-    title: "RangeClarity - Clean chart context in seconds",
+    title: "RangeClarity — Chart triage for TradingView",
     description,
     url: "/",
     siteName: "RangeClarity",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "RangeClarity - Clean chart context in seconds",
+    title: "RangeClarity — Chart triage for TradingView",
     description,
   },
 };

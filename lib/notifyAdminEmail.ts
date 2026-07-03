@@ -98,11 +98,11 @@ export function notifyAdminFreeAccess(
   context: AdminFreeAccessEmailContext,
 ): Promise<SendResult> {
   const admin = envValue("ADMIN_NOTIFICATION_EMAIL") ?? DEFAULT_ADMIN_NOTIFICATION_EMAIL;
-  const subject = "New RangeClarity 7-Day Free Access Request";
+  const subject = "New RangeClarity Free Preview Signup";
   const consent = req.consentAccepted ? "Yes" : "Unknown";
   const userConfirmationStatus = sendResultLabel(context.userConfirmation);
   const body = [
-    "New RangeClarity 7-Day Free Access request.",
+    "New RangeClarity Free Preview signup (lead / product-update capture).",
     "",
     `User email: ${req.email}`,
     `TradingView username: ${req.tradingViewUsername}`,
@@ -118,14 +118,16 @@ export function notifyAdminFreeAccess(
     `Local dev audit record: ${context.storedLocally ? "written" : "not written"} (${context.storageStatus})`,
     `User confirmation email: ${userConfirmationStatus}`,
     "",
-    "ACTION: Manually add this TradingView username to the RangeClarity invite-only TradingView indicator.",
+    "ACTION: Free Preview is lead / product-update capture only. Do NOT grant invite-only",
+    "TradingView indicator access for this signup. Add the email to the preview updates list;",
+    "the TradingView username is kept on file in case they later join the paid beta.",
   ].join("\n");
   const html = `
     <div style="margin:0;background:#05080d;color:#e7eef8;font-family:Inter,Arial,sans-serif;padding:28px;">
       <div style="max-width:640px;margin:0 auto;border:1px solid #173042;border-radius:18px;overflow:hidden;background:#080d15;">
         <div style="padding:24px 26px;border-bottom:1px solid #173042;">
           <div style="font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#35f0d0;">RangeClarity Admin</div>
-          <h1 style="margin:10px 0 0;font-size:24px;line-height:1.25;color:#ffffff;">New free access request</h1>
+          <h1 style="margin:10px 0 0;font-size:24px;line-height:1.25;color:#ffffff;">New Free Preview signup</h1>
         </div>
         <div style="padding:24px 26px;">
           <table style="width:100%;border-collapse:collapse;font-size:14px;line-height:1.55;">
@@ -144,7 +146,9 @@ export function notifyAdminFreeAccess(
             <tr><td style="padding:8px 0;color:#91a4b8;">User confirmation email</td><td style="padding:8px 0;color:#ffffff;">${escapeHtml(userConfirmationStatus)}</td></tr>
           </table>
           <p style="margin:22px 0 0;padding:14px 16px;border-radius:12px;background:#0e1724;color:#d8e7f5;">
-            Action: manually add this TradingView username to the RangeClarity invite-only TradingView indicator.
+            Action: Free Preview is lead / product-update capture only. Do <strong>not</strong> grant
+            invite-only TradingView access for this signup. Add the email to the preview updates list;
+            the TradingView username stays on file in case they later join the paid beta.
           </p>
         </div>
       </div>
@@ -154,20 +158,23 @@ export function notifyAdminFreeAccess(
 }
 
 export function confirmUserFreeAccess(req: FreeAccessRequest): Promise<SendResult> {
-  const subject = "Welcome to RangeClarity — Request Received";
+  const subject = "Welcome to the RangeClarity Free Preview";
   const body = [
     "Hi,",
     "",
-    "Thanks for requesting 7-Day Free Access to RangeClarity.",
+    "Thanks for joining the RangeClarity Free Preview.",
     "",
-    "We received your TradingView username:",
-    req.tradingViewUsername,
+    "The Free Preview gives you a feel for the read: docs, sample Report Cards, and product",
+    "updates while the beta evolves.",
     "",
-    "RangeClarity is an invite-only TradingView indicator, so access is reviewed and added manually during beta.",
-    "If your TradingView username is correct, we aim to review eligible requests within 24-48 hours.",
-    "Your 7-day access begins once your TradingView invite is added.",
+    "To be clear about what the Free Preview is NOT: it does not include live TradingView",
+    "access, and no invite-only indicator is added to your TradingView account on the free tier.",
     "",
-    "Please make sure your TradingView username is exact. If there is a mistake, reply to this email with the correct username.",
+    `We kept your TradingView username on file (${req.tradingViewUsername}) in case you later`,
+    "join the paid beta — live chart triage is part of the paid beta, with checkout hosted by",
+    "Lemon Squeezy and TradingView access granted manually after payment confirmation and review.",
+    "",
+    `Ready for live triage on your own charts? ${siteUrl()}/beta`,
     "",
     "RangeClarity is a market-structure visualization tool. It does not provide financial advice, buy/sell signals, predictions, or guaranteed results.",
     "",
@@ -180,20 +187,24 @@ export function confirmUserFreeAccess(req: FreeAccessRequest): Promise<SendResul
       <div style="max-width:620px;margin:0 auto;border:1px solid #183348;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#0b121d 0%,#060a10 100%);">
         <div style="padding:30px 28px 20px;text-align:center;border-bottom:1px solid #183348;">
           <img src="${escapeHtml(emailLogoUrl())}" alt="RangeClarity" width="72" height="72" style="display:block;margin:0 auto 16px;border-radius:18px;" />
-          <div style="font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#35f0d0;">Request received</div>
-          <h1 style="margin:10px 0 0;font-size:28px;line-height:1.18;color:#ffffff;">Welcome to RangeClarity</h1>
+          <div style="font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#35f0d0;">Free Preview</div>
+          <h1 style="margin:10px 0 0;font-size:28px;line-height:1.18;color:#ffffff;">Welcome to the RangeClarity Free Preview</h1>
         </div>
         <div style="padding:28px;">
-          <p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#d7e5f2;">Thanks for requesting 7-Day Free Access to RangeClarity.</p>
+          <p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#d7e5f2;">Thanks for joining the Free Preview — a feel for the read: docs, sample Report Cards, and product updates while the beta evolves.</p>
+          <p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#c8d6e3;">
+            To be clear about what the Free Preview is <strong>not</strong>: it does not include live TradingView access, and no invite-only indicator is added to your TradingView account on the free tier.
+          </p>
           <div style="margin:18px 0;padding:16px;border-radius:14px;background:#0c1622;border:1px solid #1d3a50;">
-            <div style="font-size:12px;letter-spacing:0.13em;text-transform:uppercase;color:#91a4b8;">TradingView username received</div>
+            <div style="font-size:12px;letter-spacing:0.13em;text-transform:uppercase;color:#91a4b8;">TradingView username on file</div>
             <div style="margin-top:6px;font-size:18px;color:#ffffff;font-weight:700;">${safeUsername}</div>
+            <div style="margin-top:8px;font-size:13px;line-height:1.55;color:#91a4b8;">Kept in case you later join the paid beta — invite-only access is granted to this exact username.</div>
           </div>
           <p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#c8d6e3;">
-            RangeClarity is an invite-only TradingView indicator. Access is reviewed manually during beta, and eligible users are usually added within 24-48 hours.
+            Ready for live triage on your own charts? The paid beta is the path: checkout is hosted by Lemon Squeezy, and TradingView access is granted manually after payment confirmation and review.
           </p>
-          <p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#c8d6e3;">
-            Your 7-day access begins once your TradingView invite is added. If the username above is not exact, reply to this email with the correct TradingView username.
+          <p style="margin:0 0 18px;">
+            <a href="${escapeHtml(`${siteUrl()}/beta`)}" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#35f0d0;color:#04210f;font-weight:700;text-decoration:none;">Get Beta Access</a>
           </p>
           <p style="margin:20px 0 0;padding:14px 16px;border-radius:14px;background:#071018;color:#9fb1c3;font-size:13px;line-height:1.55;">
             RangeClarity is an educational market-structure visualization tool. No financial advice. No buy/sell signals. No predictions. No guaranteed results.
@@ -214,7 +225,29 @@ export type AdminBetaSignupEmailContext = {
 };
 
 export function confirmUserBetaSignup(signup: BetaSignup): Promise<SendResult> {
-  const subject = "Welcome to RangeClarity — Request Received";
+  const plan =
+    signup.selectedPlan in PLAN_CONFIG
+      ? PLAN_CONFIG[signup.selectedPlan as keyof typeof PLAN_CONFIG]
+      : undefined;
+  const isPaid = plan?.paid ?? false;
+  const checkoutLink = plan?.manualPaymentLink ?? null;
+  const subject = isPaid
+    ? "Welcome to RangeClarity — Complete Your Secure Checkout"
+    : "Welcome to RangeClarity — You're On the Free Preview List";
+  const nextSteps = isPaid
+    ? [
+        "Next step: complete the secure checkout hosted by Lemon Squeezy.",
+        ...(checkoutLink ? [`Checkout link: ${checkoutLink}`] : []),
+        "",
+        "After payment confirmation, TradingView access is reviewed and granted manually —",
+        "usually within 24-48 hours during beta. Your access begins once your invite is added.",
+      ]
+    : [
+        "Free Preview is preview only: docs, sample Report Cards, and product updates.",
+        "It does not include live TradingView access or the invite-only indicator.",
+        "",
+        `Ready for live triage on your own charts? ${siteUrl()}/beta`,
+      ];
   const body = [
     "Hi,",
     "",
@@ -223,9 +256,7 @@ export function confirmUserBetaSignup(signup: BetaSignup): Promise<SendResult> {
     `Selected plan: ${planLabel(signup.selectedPlan)}`,
     `TradingView username received: ${signup.tradingViewUsername}`,
     "",
-    "RangeClarity beta access is reviewed manually.",
-    "Eligible users are manually added within 24-48 hours during beta.",
-    "Your TradingView access begins once your invite is added.",
+    ...nextSteps,
     "",
     "RangeClarity is an educational market-structure visualization tool. No financial advice, no buy/sell signals, no predictions, no guaranteed results.",
     "",
@@ -248,12 +279,31 @@ export function confirmUserBetaSignup(signup: BetaSignup): Promise<SendResult> {
             <div style="margin-top:14px;font-size:12px;letter-spacing:0.13em;text-transform:uppercase;color:#91a4b8;">TradingView username received</div>
             <div style="margin-top:6px;font-size:18px;color:#ffffff;font-weight:700;">${escapeHtml(signup.tradingViewUsername)}</div>
           </div>
-          <p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#c8d6e3;">
-            Access is reviewed manually during beta. Eligible users are manually added within 24-48 hours.
+          ${
+            isPaid
+              ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#c8d6e3;">
+            Next step: complete the secure checkout hosted by Lemon Squeezy. After payment
+            confirmation, TradingView access is reviewed and granted manually — usually within
+            24-48 hours during beta.
           </p>
+          ${
+            checkoutLink
+              ? `<p style="margin:0 0 18px;">
+            <a href="${escapeHtml(checkoutLink)}" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#35f0d0;color:#04210f;font-weight:700;text-decoration:none;">Complete secure checkout</a>
+          </p>`
+              : ""
+          }
           <p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#c8d6e3;">
-            Your TradingView access begins once your invite is added. If your TradingView username is not exact, reply to this email with the correct username.
+            Your access begins once your invite is added. If your TradingView username is not exact, reply to this email with the correct username.
+          </p>`
+              : `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#c8d6e3;">
+            Free Preview is preview only: docs, sample Report Cards, and product updates. It does
+            not include live TradingView access or the invite-only indicator.
           </p>
+          <p style="margin:0 0 18px;">
+            <a href="${escapeHtml(`${siteUrl()}/beta`)}" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#35f0d0;color:#04210f;font-weight:700;text-decoration:none;">Get Beta Access</a>
+          </p>`
+          }
           <p style="margin:20px 0 0;padding:14px 16px;border-radius:14px;background:#071018;color:#9fb1c3;font-size:13px;line-height:1.55;">
             RangeClarity is an educational market-structure visualization tool. No financial advice. No buy/sell signals. No predictions. No guaranteed results.
           </p>
@@ -289,7 +339,9 @@ export function notifyAdminBetaSignup(
     `Local dev audit record: ${context.storedLocally ? "written" : "not written"} (${context.storageStatus})`,
     `User confirmation email: ${userConfirmationStatus}`,
     "",
-    "ACTION: manually review the signup and grant eligible TradingView invite-only access when appropriate.",
+    "ACTION: for paid plans, verify the Lemon Squeezy payment is confirmed BEFORE granting",
+    "invite-only TradingView access. Free Preview signups get product updates only — do not",
+    "grant invite-only access on the free tier.",
   ].join("\n");
   const html = `
     <div style="margin:0;background:#05080d;color:#e7eef8;font-family:Inter,Arial,sans-serif;padding:28px;">
@@ -315,7 +367,9 @@ export function notifyAdminBetaSignup(
             <tr><td style="padding:8px 0;color:#91a4b8;">User confirmation email</td><td style="padding:8px 0;color:#ffffff;">${escapeHtml(userConfirmationStatus)}</td></tr>
           </table>
           <p style="margin:22px 0 0;padding:14px 16px;border-radius:12px;background:#0e1724;color:#d8e7f5;">
-            Action: manually review the signup and grant eligible TradingView invite-only access when appropriate.
+            Action: for paid plans, verify the Lemon Squeezy payment is confirmed <strong>before</strong> granting
+            invite-only TradingView access. Free Preview signups get product updates only — no invite-only
+            access on the free tier.
           </p>
         </div>
       </div>

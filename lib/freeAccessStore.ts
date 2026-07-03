@@ -1,7 +1,11 @@
 /**
- * 7-Day Free Access request store — file-based JSONL, mirrors lib/betaStore.ts.
+ * Free Preview signup store — file-based JSONL, mirrors lib/betaStore.ts.
  * Fully isolated from the paid beta flow. No payment, no TradingView API.
- * TradingView access is granted MANUALLY by a founder.
+ * Free Preview is preview/product-update lead capture ONLY: it grants no
+ * live TradingView access and no invite-only indicator access. The
+ * TradingView username is kept on file solely for a potential later
+ * paid-beta upgrade (paid access is granted manually after Lemon Squeezy
+ * payment confirmation and review).
  */
 import { promises as fs } from "node:fs";
 import os from "node:os";
@@ -28,10 +32,10 @@ export type FreeAccessRequest = {
   tradingViewUsername: string;
   fullName?: string;
   note?: string;
-  plan: "7_day_free_access";
-  selectedPlan: "7_day_free_access";
-  signupType: "free_access";
-  status: "pending_manual_tradingview_invite";
+  plan: "free_preview";
+  selectedPlan: "free_preview";
+  signupType: "free_preview";
+  status: "pending_preview_followup";
   consentAccepted: true;
   source?: string;
   environment?: string;
@@ -101,10 +105,10 @@ export function createFreeAccessRequest(input: NewFreeAccessInput): FreeAccessRe
     tradingViewUsername,
     fullName: clean(input.fullName, 120),
     note: clean(input.note, 1000),
-    plan: "7_day_free_access",
-    selectedPlan: "7_day_free_access",
-    signupType: "free_access",
-    status: "pending_manual_tradingview_invite",
+    plan: "free_preview",
+    selectedPlan: "free_preview",
+    signupType: "free_preview",
+    status: "pending_preview_followup",
     consentAccepted: true,
     source: clean(input.source, 64) ?? "free-access",
     environment: clean(input.environment, 80),

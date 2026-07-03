@@ -55,20 +55,18 @@ export default function FreeAccessForm() {
       <div className={styles.form}>
         <div className={styles.successCard}>
           <div className={styles.tick}>&#10003;</div>
-          <h3>Request received</h3>
+          <h3>You&rsquo;re on the Free Preview list</h3>
           <p>
-            We&rsquo;ll review your TradingView username and manually add eligible users to the
-            RangeClarity invite-only indicator. Access may take up to 24&ndash;48 hours during beta.
-          </p>
-          <p style={{ marginTop: "0.6rem" }}>
-            <b>Make sure your TradingView username is exact.</b>
+            We&rsquo;ll send docs, sample Report Cards, and product updates as the beta evolves.
+            The Free Preview doesn&rsquo;t include live TradingView access &mdash; when you&rsquo;re
+            ready to run RangeClarity on your own charts, the paid beta is the path.
           </p>
           <div className={styles.submitRow}>
             <Link
-              href="/beta/tradingview-access"
+              href="/beta"
               className={`${styles.btn} ${styles.btnPrimary} ${styles.fullBtn}`}
             >
-              How access works &rarr;
+              Get Beta Access &rarr;
             </Link>
           </div>
           <p className={styles.consent} style={{ marginTop: "0.7rem" }}>
@@ -158,8 +156,9 @@ export default function FreeAccessForm() {
           required
         />
         <span>
-          I understand that TradingView access is added manually and RangeClarity does not provide
-          financial advice, buy/sell signals, predictions, or guaranteed results.
+          I understand the Free Preview is preview only &mdash; no live TradingView access &mdash;
+          and RangeClarity does not provide financial advice, buy/sell signals, predictions, or
+          guaranteed results.
         </span>
       </label>
 
@@ -171,7 +170,7 @@ export default function FreeAccessForm() {
           className={`${styles.btn} ${styles.btnPrimary} ${styles.fullBtn}`}
           disabled={status === "submitting"}
         >
-          {status === "submitting" ? "Sending request…" : "Request Free Access"}
+          {status === "submitting" ? "Joining…" : "Join the Free Preview"}
         </button>
       </div>
     </form>

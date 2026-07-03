@@ -47,7 +47,7 @@ export default function Onboarding() {
         <span className={styles.eyebrow}>How access works</span>
         <h2 className={styles.h2}>Invite-only on <span style={{ color: "var(--accent)" }}>TradingView</span></h2>
         <div className={styles.steps}>
-          <div className={styles.step}><div className={styles.stepNum}>01</div><h3>We confirm your plan</h3><p>For paid plans ($29 / $49) a founder confirms your beta payment via a manual link. Free preview needs no payment.</p></div>
+          <div className={styles.step}><div className={styles.stepNum}>01</div><h3>We confirm your plan</h3><p>Paid plans ($29.90 / $49.90) check out through a secure hosted Lemon Squeezy page; a founder confirms your payment. Free Preview needs no payment &mdash; and includes no indicator access.</p></div>
           <div className={styles.step}><div className={styles.stepNum}>02</div><h3>We grant access by hand</h3><p>We add the invite-only RangeClarity indicator to the exact TradingView username you registered.</p></div>
           <div className={styles.step}><div className={styles.stepNum}>03</div><h3>You add it to a chart</h3><p>TradingView &rarr; Indicators &rarr; Invite-only scripts &rarr; RangeClarity. The structure renders instantly.</p></div>
         </div>
@@ -63,8 +63,8 @@ export default function Onboarding() {
           <div className={styles.form}>
             <ul className={styles.faqList} style={{ marginTop: 0 }}>
               <li className={styles.payNote} style={{ marginTop: 0 }}>1. Make sure your TradingView username is correct (it&rsquo;s how access is granted).</li>
-              <li className={styles.payNote}>2. For $29 / $49, complete the manual payment link a founder sends you.</li>
-              <li className={styles.payNote}>3. Watch for your access confirmation, then add the indicator to a Daily chart.</li>
+              <li className={styles.payNote}>2. On a paid plan? Complete the hosted Lemon Squeezy checkout shown right after signup.</li>
+              <li className={styles.payNote}>3. After payment confirmation, access is granted manually &mdash; watch for your confirmation, then add the indicator to a Daily chart.</li>
               <li className={styles.payNote}>4. Run a structure review (below), then send <Link href="/beta/feedback" style={{ color: "var(--accent)" }}>feedback</Link>.</li>
             </ul>
           </div>
@@ -99,7 +99,7 @@ export default function Onboarding() {
             <h3 style={{ marginTop: "0.4rem", fontSize: "1rem", fontWeight: 650 }}>Need an account?</h3>
             <p style={{ marginTop: "0.4rem", color: "var(--fg-dim)", fontSize: "0.88rem" }}>
               A free TradingView account works to start. <a href={TV_URL} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)" }}>Open TradingView &rarr;</a>
-              <br /><span className={styles.payNote}>(Affiliate/referral placeholder — set <code>NEXT_PUBLIC_TRADINGVIEW_URL</code>.)</span>
+              <br /><span className={styles.payNote}>(This may be an affiliate link. RangeClarity is not affiliated with or endorsed by TradingView.)</span>
             </p>
             <div className={styles.ctaRow}>
               <Link href="/beta/feedback" className={`${styles.btn} ${styles.btnPrimary}`}>Share feedback</Link>

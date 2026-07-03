@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import FoxSeal from "@/app/_components/FoxSeal";
 import TradingViewCTA from "@/app/_components/TradingViewCTA";
 import styles from "./tradingview-setup.module.css";
 
@@ -24,13 +24,13 @@ const STEPS = [
   },
   {
     n: "3",
-    t: "Request 7-Day Free Access",
-    d: "Submit your email and TradingView username in the 7-Day Free Access form.",
+    t: "Register for the beta",
+    d: "Choose a beta tier and register with your exact TradingView username. Paid plans check out through the hosted Lemon Squeezy page.",
   },
   {
     n: "4",
     t: "We add you manually",
-    d: "We review requests and add eligible users to the invite-only RangeClarity indicator, usually within 24 hours during beta.",
+    d: "After payment confirmation and review, we add you to the invite-only RangeClarity indicator — usually within 24-48 hours during beta.",
   },
 ];
 
@@ -40,11 +40,11 @@ export default function TradingViewSetupPage() {
       <header className={styles.nav}>
         <div className={styles.navInner}>
           <Link className={styles.brand} href="/">
-            <Image className={styles.brandBadge} src="/brand/fox-badge.png" alt="" aria-hidden="true" width={24} height={24} />
+            <FoxSeal className={styles.brandBadge} size={22} />
             Range<span className={styles.g}>Clarity</span>
           </Link>
           <Link className={styles.back} href="/beta/free-access">
-            Free access &rarr;
+            Free Preview &rarr;
           </Link>
         </div>
       </header>
@@ -75,11 +75,11 @@ export default function TradingViewSetupPage() {
           ))}
         </ol>
 
-        <Link className={styles.cta} href="/beta/free-access">
-          Try 7-Day Free Access <span aria-hidden="true">&rarr;</span>
+        <Link className={styles.cta} href="/beta?plan=beta_29">
+          Get Beta Access <span aria-hidden="true">&rarr;</span>
         </Link>
-        <Link className={styles.ctaSecondary} href="/beta">
-          See beta plans
+        <Link className={styles.ctaSecondary} href="/beta/free-access">
+          See Free Preview
         </Link>
 
         <div className={styles.compliance}>

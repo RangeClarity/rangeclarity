@@ -31,9 +31,9 @@ export default function TradingViewCTA({ note }: { note?: string }) {
           fontWeight: 800,
           fontSize: "1rem",
           textDecoration: "none",
-          color: "#04221e",
-          background: "#2dd4bd",
-          boxShadow: "0 10px 28px rgba(45, 212, 189, 0.28)",
+          color: "#1a1102",
+          background: "#e8a13d",
+          boxShadow: "0 8px 20px rgba(232, 161, 61, 0.22)",
         }}
       >
         Open TradingView <span aria-hidden="true">&rarr;</span>
@@ -45,7 +45,7 @@ export default function TradingViewCTA({ note }: { note?: string }) {
           target="_blank"
           rel="noopener noreferrer sponsored"
           onClick={() => rcTrack("tradingview_referral_click")}
-          style={{ color: "#2dd4bd", textDecoration: "underline" }}
+          style={{ color: "#e8a13d", textDecoration: "underline" }}
         >
           click here
         </a>

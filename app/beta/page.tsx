@@ -1,62 +1,60 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import styles from "./beta.module.css";
-import TradingViewCTA from "@/app/_components/TradingViewCTA";
 import BetaSignupForm from "./BetaSignupForm";
-import { listProviderStatus, PLAN_CONFIG, normalizePlan } from "@/lib/payments";
+import { PLAN_CONFIG, normalizePlan } from "@/lib/payments";
+import { TRADINGVIEW_AFFILIATE_URL } from "@/lib/affiliate";
+
+/* ============================================================
+   /beta — the RangeClarity access desk.
+   Nocturnal Market Intelligence / Clarity Gate world: near-black
+   base, single amber fox-eye accent (via beta.module.css tokens),
+   geometric fox seal (no illustrated fox), manual-access truth
+   everywhere. Paid access = hosted Lemon Squeezy checkout →
+   payment confirmation → manual review → TradingView grant.
+   Free Preview = preview/updates lead capture only, no live
+   TradingView access, no invite-only indicator access.
+   ============================================================ */
 
 export const metadata: Metadata = {
-  title: "RangeClarity — Private Paid Beta",
+  title: "RangeClarity — Beta Access, Manually Granted",
   description:
-    "Join the RangeClarity private beta. A clarity layer for reading market structure inside TradingView. Simple chart, complex engine. No signals, no noise, just structure.",
+    "RangeClarity is an invite-only TradingView clarity layer. Paid beta access is granted manually after hosted Lemon Squeezy checkout, payment confirmation, and review. Free Preview is preview only.",
   openGraph: {
-    title: "RangeClarity — Private Paid Beta",
+    title: "RangeClarity — Beta Access, Manually Granted",
     description:
-      "A clarity layer for reading market structure inside TradingView. No signals. No noise. Just structure.",
+      "Choose your access path. Paid beta access is granted manually after payment confirmation and review. Free Preview is preview only — no live TradingView access.",
     url: "/beta",
     siteName: "RangeClarity",
     type: "website",
   },
 };
 
-
-function RangeChart() {
+/** Minimal geometric fox seal — intelligence mark, not mascot. */
+function FoxSeal({ size = 24, className }: { size?: number; className?: string }) {
   return (
-    <div className={styles.frame}>
-      <div className={styles.frameBar}>
-        <b>BTCUSD</b><span>&middot;</span><span>1D</span>
-        <span className={styles.frameLive}><span className={styles.dot} />STRUCTURE</span>
-      </div>
-      <svg viewBox="0 0 560 280" width="100%" role="img" aria-label="Market structure map">
-        <defs>
-          <linearGradient id="band" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#38e8ff" stopOpacity="0.10" />
-            <stop offset="1" stopColor="#38e8ff" stopOpacity="0.02" />
-          </linearGradient>
-        </defs>
-        <rect x="0" y="78" width="560" height="120" fill="url(#band)" />
-        <line x1="0" y1="78" x2="560" y2="78" stroke="#38e8ff" strokeDasharray="5 4" strokeOpacity="0.55" />
-        <line x1="0" y1="198" x2="560" y2="198" stroke="#ff4fd8" strokeDasharray="5 4" strokeOpacity="0.5" />
-        <line x1="0" y1="138" x2="560" y2="138" stroke="#9aa6c4" strokeDasharray="2 5" strokeOpacity="0.4" />
-        <polyline points="0,170 50,150 95,176 140,120 185,142 230,96 275,118 320,150 365,108 410,128 455,84 500,112 560,98"
-          fill="none" stroke="#2fffd6" strokeWidth="2.4" />
-        <circle cx="230" cy="96" r="4.5" fill="#ffce4d" />
-        <circle cx="455" cy="84" r="4.5" fill="#b6ff3c" />
-        <text x="10" y="70" fill="#38e8ff" fontFamily="monospace" fontSize="11" letterSpacing="2">STRONG ZONE</text>
-        <text x="10" y="218" fill="#ff4fd8" fontFamily="monospace" fontSize="11" letterSpacing="2">WEAK STRUCTURE</text>
-        <text x="450" y="252" fill="#5c668a" fontFamily="monospace" fontSize="10" letterSpacing="2">KEY S/R</text>
-      </svg>
-      <div className={styles.frameBar} style={{ borderTop: "1px solid var(--line)", borderBottom: "none" }}>
-        <span>BIAS</span> <b style={{ color: "#34f5b0" }}>CONSTRUCTIVE</b>
-        <span>&middot;</span> <span>RANGE POSITION</span> <b>0.62</b>
-        <span>&middot;</span> <span>CLARITY</span> <b style={{ color: "#2fffd6" }}>HIGH</b>
-      </div>
-    </div>
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M32 11 L15 4 L8 21 L14 35 L32 57 L50 35 L56 21 L49 4 Z"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinejoin="miter"
+      />
+      <path d="M22 32 L32 45 L42 32" stroke="currentColor" strokeWidth="2.4" />
+      <path d="M23 21.8 l3.4 3.4 -3.4 3.4 -3.4 -3.4 Z" fill="var(--accent, #e8a13d)" />
+      <path d="M41 21.8 l3.4 3.4 -3.4 3.4 -3.4 -3.4 Z" fill="var(--accent, #e8a13d)" />
+    </svg>
   );
 }
 
-export default async function BetaLanding({
+export default async function BetaAccessDesk({
   searchParams,
 }: {
   searchParams: Promise<{ plan?: string }>;
@@ -69,8 +67,6 @@ export default async function BetaLanding({
     price: PLAN_CONFIG[id].price,
     paid: PLAN_CONFIG[id].paid,
   }));
-  const providers = listProviderStatus();
-  const active = providers.find((p) => p.active);
   const selectedCfg = PLAN_CONFIG[initialPlan];
 
   return (
@@ -78,11 +74,12 @@ export default async function BetaLanding({
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link href="/" className={styles.brand}>
-            <Image className={styles.brandBadge} src="/brand/fox-badge.png" alt="" aria-hidden="true" width={24} height={24} />RangeClarity <small>Beta</small>
+            <FoxSeal className={styles.sealGlyph} size={22} />
+            RangeClarity <small>Beta</small>
           </Link>
           <nav className={styles.headerNav}>
+            <a href="#paths">Access paths</a>
             <a href="#how">How it works</a>
-            <a href="#resources">TradingView</a>
             <a href="#faq">FAQ</a>
             <a href="#join" className={`${styles.btn} ${styles.btnPrimary}`}>Get Beta Access</a>
           </nav>
@@ -90,125 +87,235 @@ export default async function BetaLanding({
       </header>
 
       <main className={styles.main}>
-        <section className={styles.hero}>
-          <div className={styles.heroGrid}>
-            <div>
-              <span className={styles.eyebrow}>Private paid beta &middot; invite-only</span>
-              <h1 className={styles.h1}>
-                Read the range before you make the <span className={styles.accent}>move</span>.
-              </h1>
-              <p className={styles.heroSub}>
-                Simple chart, complex engine. A clarity layer for market structure inside
-                TradingView — structure, bias, support and resistance, range position, and a
-                clarity score. No signals. No noise. Just structure.
-              </p>
-              <div className={styles.ctaRow}>
-                <a href="#join" className={`${styles.btn} ${styles.btnPrimary}`}>Get Beta Access</a>
-                <a href="/beta/free-access" className={styles.btn}>7-Day Free Access</a>
+        {/* 1 — Access hero */}
+        <section className={styles.hero} style={{ paddingBottom: "1.6rem" }}>
+          <span className={styles.eyebrow}>Access desk &middot; manual grant</span>
+          <h1 className={styles.h1} style={{ maxWidth: "16ch" }}>
+            Beta access, <span className={styles.accent}>manually granted</span>.
+          </h1>
+          <p className={styles.heroSub} style={{ maxWidth: "56ch" }}>
+            RangeClarity is an invite-only TradingView clarity layer. Paid beta access is granted
+            manually after hosted Lemon Squeezy checkout, payment confirmation, and review. No
+            instant access &mdash; a real person reviews every activation.
+          </p>
+          <div className={styles.ctaRow}>
+            <a href="#join" className={`${styles.btn} ${styles.btnPrimary}`}>Get Beta Access</a>
+            <a href="#paths" className={styles.btn}>Compare access paths</a>
+          </div>
+          <p className={styles.ctaNote}>
+            Checkout is hosted by Lemon Squeezy &middot; TradingView access is granted manually
+            after payment confirmation and review &middot; Free Preview is preview only.
+          </p>
+        </section>
+
+        {/* 2 — Access path cards */}
+        <section className={styles.section} id="paths">
+          <span className={styles.eyebrow}>Compare paths</span>
+          <h2 className={styles.h2}>What each path <span style={{ color: "var(--accent)" }}>includes</span></h2>
+          <div className={styles.passGrid}>
+            <div className={styles.pass}>
+              <div className={styles.passHead}>
+                <span className={styles.passName}>Free Preview</span>
               </div>
-              <p className={styles.ctaNote}>
-                Private beta &middot; TradingView username required &middot; manual invite.{" "}
-                <Link href="/beta/free-access">Or try 7-Day Free Access &rarr;</Link>
-              </p>
-              <div className={styles.heroStats}>
-                <div><div style={{ fontFamily: "var(--mono)", color: "var(--fg)" }}>Clarity</div>
-                  <div style={{ fontFamily: "var(--mono)", fontSize: "0.62rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--fg-faint)" }}>over noise</div></div>
-                <div><div style={{ fontFamily: "var(--mono)", color: "var(--fg)" }}>0 signals</div>
-                  <div style={{ fontFamily: "var(--mono)", fontSize: "0.62rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--fg-faint)" }}>structure only</div></div>
-                <div><div style={{ fontFamily: "var(--mono)", color: "var(--fg)" }}>TradingView</div>
-                  <div style={{ fontFamily: "var(--mono)", fontSize: "0.62rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--fg-faint)" }}>invite-only</div></div>
+              <div className={styles.passPrice}>
+                <span className={styles.passAmount}>$0</span>
+                <span className={styles.passCadence}>preview only</span>
               </div>
+              <p className={styles.passBlurb}>A feel for the read. Not live chart access.</p>
+              <ul className={styles.passList}>
+                <li>Preview notes &amp; product updates</li>
+                <li>Limited sample Report Card previews</li>
+                <li>Beta availability updates</li>
+                <li className={styles.passOff}>No live TradingView access</li>
+                <li className={styles.passOff}>No invite-only indicator access</li>
+                <li className={styles.passOff}>No checkout, no trial</li>
+              </ul>
+              <a href="/beta/free-access" className={`${styles.btn} ${styles.passCta}`}>
+                See Free Preview
+              </a>
             </div>
-            <RangeChart />
+
+            <div className={`${styles.pass} ${styles.passFeatured}`}>
+              <div className={styles.passHead}>
+                <span className={styles.passName}>Standard Beta</span>
+                <span className={styles.passTag}>Core</span>
+              </div>
+              <div className={styles.passPrice}>
+                <span className={styles.passAmount}>$29.90</span>
+                <span className={styles.passCadence}>beta</span>
+              </div>
+              <p className={styles.passBlurb}>
+                Core beta access for traders who want a cleaner way to decide which charts
+                deserve attention.
+              </p>
+              <ul className={styles.passList}>
+                <li>TradingView beta access after review</li>
+                <li>Setup guide</li>
+                <li>10-Chart Attention Journal</li>
+                <li>SKIP / WATCH / CLEAR orientation</li>
+                <li>Hosted Lemon Squeezy checkout</li>
+              </ul>
+              <a href="/beta?plan=beta_29#join" className={`${styles.btn} ${styles.btnPrimary} ${styles.passCta}`}>
+                Get Standard Beta
+              </a>
+            </div>
+
+            <div className={styles.pass}>
+              <div className={styles.passHead}>
+                <span className={styles.passName}>Extended Beta</span>
+              </div>
+              <div className={styles.passPrice}>
+                <span className={styles.passAmount}>$49.90</span>
+                <span className={styles.passCadence}>beta</span>
+              </div>
+              <p className={styles.passBlurb}>
+                For beta users who want the product calibration layer around RangeClarity.
+              </p>
+              <ul className={styles.passList}>
+                <li>Everything in Standard Beta</li>
+                <li>Sample Report Card Pack</li>
+                <li>Founder Calibration Notes</li>
+                <li>Priority beta feedback review</li>
+                <li>Deeper setup guidance</li>
+                <li>Earlier product iteration notes</li>
+              </ul>
+              <a href="/beta?plan=pro_beta_49#join" className={`${styles.btn} ${styles.passCta}`}>
+                Get Extended Beta
+              </a>
+            </div>
           </div>
+          <p className={styles.deskStrip}>
+            Free Preview does not include live TradingView access. Paid TradingView access is
+            granted manually only after Lemon Squeezy payment confirmation and review.
+          </p>
+          <p className={styles.deskStrip}>
+            Founder Calibration Notes are product notes. They do not include market commentary,
+            trade ideas, charts to follow, entries, exits, targets, or predictions.
+          </p>
         </section>
 
-        <section className={styles.section} id="what">
-          <span className={styles.eyebrow}>What it shows</span>
-          <h2 className={styles.h2}>One clean overlay. A <span style={{ color: "var(--accent)" }}>complex engine</span> underneath.</h2>
-          <p className={styles.lead}>RangeClarity reads four plain things on every chart — and never tells you to buy or sell.</p>
-          <div className={styles.grid4}>
-            <div className={styles.card}><div className={styles.kicker}>Structure &amp; bias</div><h3>Where price stands</h3><p>Bullish, bearish, sideways, or unclear — the structural read at a glance.</p></div>
-            <div className={styles.card}><div className={styles.kicker}>Support &amp; resistance</div><h3>Levels that matter</h3><p>Local, Key, and Strong zones — tiered by how much structure backs them.</p></div>
-            <div className={styles.card}><div className={styles.kicker}>Range position</div><h3>Where in the range</h3><p>How far price sits between the boundaries, and the channel state.</p></div>
-            <div className={styles.card}><div className={styles.kicker}>Clarity score</div><h3>Is this clean?</h3><p>A single read on whether the chart is structurally clear or just chop.</p></div>
-          </div>
-        </section>
-
+        {/* 3 — How access works: 4-step manual pipeline */}
         <section className={styles.section} id="how">
           <span className={styles.eyebrow}>How access works</span>
-          <h2 className={styles.h2}>Three steps to <span style={{ color: "var(--accent)" }}>invite-only</span> access</h2>
-          <div className={styles.steps}>
-            <div className={styles.step}><div className={styles.stepNum}>01</div><h3>Register</h3><p>Tell us your name, email, and TradingView username. That username is how we grant invite-only access to your chart.</p></div>
-            <div className={styles.step}><div className={styles.stepNum}>02</div><h3>Confirm your spot</h3><p>The private beta is confirmed manually by a founder — no automated billing yet. You&rsquo;ll get a payment link and confirmation.</p></div>
-            <div className={styles.step}><div className={styles.stepNum}>03</div><h3>Get access &amp; onboard</h3><p>We add the RangeClarity indicator to your TradingView account and walk you through reading the structure. Then you give feedback.</p></div>
+          <h2 className={styles.h2}>Manual access, <span style={{ color: "var(--accent)" }}>by design</span></h2>
+          <p className={styles.lead}>
+            Access is not instant. Manual review is intentional during beta &mdash; it keeps
+            activation deliberate and accountable.
+          </p>
+          <div className={styles.steps4}>
+            <div className={styles.step}><div className={styles.stepNum}>01</div><h3>Choose your access path</h3><p>Free Preview to look around; Standard or Extended for live triage.</p></div>
+            <div className={styles.step}><div className={styles.stepNum}>02</div><h3>Submit your details</h3><p>Register below &mdash; paid access is granted to your exact TradingView username.</p></div>
+            <div className={styles.step}><div className={styles.stepNum}>03</div><h3>Complete secure checkout</h3><p>Paid plans open the hosted Lemon Squeezy checkout right after registration. Free Preview skips it.</p></div>
+            <div className={styles.step}><div className={styles.stepNum}>04</div><h3>Manual review &amp; grant</h3><p>After payment confirmation, a founder reviews, grants access, and sends setup instructions.</p></div>
+          </div>
+          <div className={styles.pay} style={{ marginTop: "1.6rem" }}>
+            <div className={styles.payHead}>
+              <div className={styles.kicker}>What you get after payment</div>
+              <span className={`${styles.tag} ${styles.tagOk}`}>Manual review</span>
+            </div>
+            <p className={styles.payNote}>
+              Your order is reviewed and TradingView access is granted manually after payment
+              confirmation &mdash; typically 24&ndash;48 hours during beta.{" "}
+              <b style={{ color: "var(--fg)" }}>Access is not instant or automatic.</b>
+            </p>
+            <ul className={styles.ul}>
+              <li className={styles.payNote}>1. Payment confirmation from Lemon Squeezy.</li>
+              <li className={styles.payNote}>2. Access instructions by email.</li>
+              <li className={styles.payNote}>3. Setup guidance for your TradingView username.</li>
+              <li className={styles.payNote}>4. Your beta materials &mdash; setup guide + 10-Chart Attention Journal (Standard); plus Report Card Pack, Calibration Notes, and iteration notes (Extended).</li>
+              <li className={styles.payNote}>5. Manual TradingView grant after review.</li>
+            </ul>
           </div>
         </section>
 
+        {/* 4 — Intake form + access panel */}
         <section className={styles.section} id="join">
-          <span className={styles.eyebrow}>Join the beta</span>
-          <h2 className={styles.h2}>Request your <span style={{ color: "var(--accent)" }}>beta access</span></h2>
+          <span className={styles.eyebrow}>Access intake</span>
+          <h2 className={styles.h2}>Request your <span style={{ color: "var(--accent)" }}>access</span></h2>
           <p className={styles.lead}>
-            You selected <b style={{ color: "var(--fg)" }}>{selectedCfg.label} ({selectedCfg.price})</b> — {selectedCfg.blurb} You can switch plans below.
+            You selected <b style={{ color: "var(--fg)" }}>{selectedCfg.label} ({selectedCfg.price})</b>.
+            You can switch paths in the form &mdash; what each path includes is{" "}
+            <a href="#paths" style={{ color: "var(--accent)" }}>compared above</a>.
           </p>
           <div className={styles.formWrap}>
             <BetaSignupForm initialPlan={initialPlan} plans={planList} />
             <div className={styles.pay}>
               <div className={styles.payHead}>
-                <div className={styles.kicker}>Payment</div>
-                <span className={`${styles.tag} ${styles.tagOk}`}>Secure checkout</span>
+                <div className={styles.kicker}>Access desk</div>
+                <span className={`${styles.tag} ${styles.tagOk}`}>Manual review</span>
               </div>
               <h3 style={{ marginTop: "0.5rem", fontSize: "1rem", fontWeight: 650 }}>
-                {active ? active.label : "Manual (founder-confirmed)"}
+                Hosted checkout, human grant
               </h3>
               <p className={styles.payNote}>
-                Secure checkout powered by Lemon Squeezy. The paid plans ($29/mo / $49/mo) open a
-                hosted Lemon Squeezy checkout; the 7-day free option is a manual request.
+                Paid plans ($29.90 / $49.90) open a secure checkout hosted by Lemon Squeezy right
+                after you register. Payment confirmation is reviewed by a founder.
               </p>
               <p className={styles.payNote}>
-                TradingView access is fulfilled manually during beta &mdash; you&rsquo;ll receive access
-                instructions after your purchase or request is reviewed (usually within 24&ndash;48 hours).
+                TradingView access is granted manually after review &mdash; you&rsquo;ll receive
+                setup and access instructions (usually within 24&ndash;48 hours). The Free Preview
+                skips checkout entirely and does not include live chart access.
+              </p>
+              <p className={styles.payNote} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <FoxSeal size={18} className={styles.sealGlyph} /> Reviewed by hand. Slower on
+                purpose.
               </p>
             </div>
           </div>
         </section>
 
+        {/* 5 — New to TradingView */}
         <section className={styles.section} id="resources">
           <span className={styles.eyebrow}>TradingView</span>
-          <h2 className={styles.h2}>New to <span style={{ color: "var(--accent)" }}>TradingView</span>? Start here</h2>
-          <p className={styles.lead}>RangeClarity lives inside TradingView as an invite-only indicator. You need a TradingView account to use it.</p>
+          <h2 className={styles.h2}>New to <span style={{ color: "var(--accent)" }}>TradingView</span>?</h2>
+          <p className={styles.lead}>
+            RangeClarity lives inside TradingView as an invite-only indicator. You need a
+            TradingView account to use it &mdash; the free tier is enough to start.
+          </p>
           <div className={styles.resGrid}>
             <div className={styles.card}><div className={styles.kicker}>Step 1</div><h3>Create an account</h3>
-              <p>A free TradingView account is enough to start.</p></div>
-            <div className={styles.card}><div className={styles.kicker}>Step 2</div><h3>Share your username</h3>
-              <p>Give us your exact TradingView username on signup — that&rsquo;s how invite-only access is granted.</p></div>
+              <p>A free TradingView account works to start.</p></div>
+            <div className={styles.card}><div className={styles.kicker}>Step 2</div><h3>Copy your exact username</h3>
+              <p>Spelling and capitalisation matter &mdash; paid access is granted to that exact username.</p></div>
             <div className={styles.card}><div className={styles.kicker}>Step 3</div><h3>Add the indicator</h3>
-              <p>Once approved, RangeClarity appears under your Invite-only scripts. Add it to any chart and the structure renders instantly.</p></div>
+              <p>Once granted, RangeClarity appears under Indicators &rarr; Invite-only scripts.</p></div>
           </div>
-          <TradingViewCTA note="This may be an affiliate link." />
+          <p className={styles.deskStrip}>
+            <a href={TRADINGVIEW_AFFILIATE_URL} target="_blank" rel="noopener noreferrer sponsored" style={{ color: "var(--accent)" }}>
+              Open TradingView &rarr;
+            </a>
+            &nbsp;This may be an affiliate link. RangeClarity is not affiliated with or endorsed by
+            TradingView. <Link href="/tradingview-setup" style={{ color: "var(--fg-dim)" }}>Full setup guide</Link>
+          </p>
         </section>
 
+        {/* 6 — FAQ */}
         <section className={styles.section} id="faq">
           <span className={styles.eyebrow}>FAQ</span>
-          <h2 className={styles.h2}>Questions, <span style={{ color: "var(--accent)" }}>answered</span></h2>
+          <h2 className={styles.h2}>Plain <span style={{ color: "var(--accent)" }}>answers</span></h2>
           <div className={styles.faqList}>
-            <details className={styles.faq}><summary>Is RangeClarity financial advice?</summary>
-              <p>No. RangeClarity is an educational clarity layer that describes market structure. It does not give advice, recommendations, or buy/sell signals. You make your own decisions.</p></details>
-            <details className={styles.faq}><summary>Does it predict price or guarantee results?</summary>
-              <p>No. It does not predict direction, claim win rates, or promise outcomes. It reads the structure already on the chart — range, bias, support and resistance, and clarity.</p></details>
-            <details className={styles.faq}><summary>What are the plans?</summary>
-              <p>Three tiers: <b>7-Day Free Access ($0)</b> — a 7-day trial of the invite-only indicator, added manually after review; <b>RangeClarity Beta ($29/mo)</b> — the main paid beta with the full invite-only indicator; <b>RangeClarity Pro Beta ($49/mo)</b> — everything in RangeClarity Beta plus priority support, feedback, and early feature previews.</p></details>
-            <details className={styles.faq}><summary>How do I get access?</summary>
-              <p>Register with your TradingView username. A founder confirms your spot and grants invite-only access, then helps you onboard. It&rsquo;s manual on purpose during the private beta.</p></details>
-            <details className={styles.faq}><summary>How does payment work right now?</summary>
-              <p>No charge happens in the app — there are no live automated payments yet. Paid plans receive a manual payment link and personal confirmation from a founder.</p></details>
-            <details className={styles.faq}><summary>Can I leave the beta?</summary>
-              <p>Yes, anytime. Access is invite-only and managed by hand, so we can add or remove it on request.</p></details>
-            <details className={styles.faq}><summary>How do I get TradingView access?</summary>
-              <p>RangeClarity runs inside TradingView as an invite-only indicator. Create a TradingView account, then submit your exact username — eligible users are added manually, usually within 24 hours during beta. <Link href="/tradingview-setup" style={{ color: "var(--accent)" }}>See the TradingView setup &rarr;</Link></p></details>
+            <details className={styles.faq}><summary>Do I get instant access?</summary>
+              <p>No. Paid TradingView access is granted manually after Lemon Squeezy payment confirmation and review &mdash; usually within 24&ndash;48 hours during beta. Manual review is intentional: it keeps activation deliberate and accountable.</p></details>
+            <details className={styles.faq}><summary>Does the Free Preview include the indicator?</summary>
+              <p>No. Free Preview is preview notes, sample Report Card walkthroughs, and product updates only. It includes no live TradingView access and no invite-only indicator access, and there is no checkout on the free path.</p></details>
+            <details className={styles.faq}><summary>What happens after payment?</summary>
+              <p>In order: your registration is received, you complete the hosted Lemon Squeezy checkout, the payment is confirmed, a founder reviews and grants invite-only access to your exact TradingView username, and your setup instructions arrive by email.</p></details>
+            <details className={styles.faq}><summary>Why manual access?</summary>
+              <p>Because false confidence is the enemy. During beta, a real person reviews every activation &mdash; it keeps setup quality high, keeps the access list honest, and keeps the feedback loop tight.</p></details>
+            <details className={styles.faq}><summary>What is the difference between Standard and Extended?</summary>
+              <p>Standard Beta ($29.90) is core beta access: the invite-only TradingView indicator after review, the setup guide, the 10-Chart Attention Journal, and SKIP / WATCH / CLEAR orientation. Extended Beta ($49.90) adds the product calibration layer: the Sample Report Card Pack, Founder Calibration Notes, priority beta feedback review, deeper setup guidance, and earlier product iteration notes. Same tool &mdash; the difference is calibration depth, not any market edge.</p></details>
+            <details className={styles.faq}><summary>What are Founder Calibration Notes?</summary>
+              <p>Founder Calibration Notes explain how RangeClarity interprets chart clarity during beta: how SKIP, WATCH, and CLEAR are read, what the product treats as noise, and how the attention filter is being sharpened. These are product calibration notes, not market commentary, trade ideas, charts to follow, or trading advice.</p></details>
+            <details className={styles.faq}><summary>Does RangeClarity give signals?</summary>
+              <p>No. No signals, no targets, no predictions. RangeClarity reads market structure and answers one question &mdash; does this chart deserve attention? RC Score is permission, not prediction. Decisions stay yours.</p></details>
+            <details className={styles.faq}><summary>Is this financial advice?</summary>
+              <p>No. RangeClarity is an educational market-structure tool. It makes no performance promises. Markets carry risk; decisions and outcomes are your own.</p></details>
           </div>
           <div className={styles.disclaimer}>
-            <strong>Disclaimer.</strong> RangeClarity is provided for educational and informational purposes only and is not financial, investment, or trading advice. It does not generate buy or sell signals, predict prices, or guarantee any result. Markets carry risk; decisions and outcomes are your own. This is a private beta — features and access may change.
+            <strong>Disclaimer.</strong> RangeClarity is provided for educational and informational
+            purposes only and is not financial, investment, or trading advice. It does not generate
+            signals, predict prices, or guarantee any result. Markets carry risk; decisions and
+            outcomes are your own. This is a private beta &mdash; features and access may change.
           </div>
         </section>
 
@@ -218,6 +325,7 @@ export default async function BetaLanding({
             <div className={styles.footerLinks}>
               <Link href="/terms">Terms</Link>
               <Link href="/privacy">Privacy</Link>
+              <Link href="/beta/disclaimer">Disclaimer</Link>
               <Link href="/beta/feedback">Feedback</Link>
             </div>
           </div>

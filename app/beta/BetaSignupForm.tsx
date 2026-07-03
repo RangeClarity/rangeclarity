@@ -16,8 +16,18 @@ const USER_TYPES: { value: string; label: string }[] = [
   { value: "other", label: "Other" },
 ];
 
-const CAPTURE_SUCCESS_MESSAGE =
-  "Your request was received. We'll review your TradingView username and manually add eligible users within 24-48 hours during beta.";
+const FREE_SUCCESS_MESSAGE =
+  "You're on the Free Preview list. We'll send preview notes and product updates as the beta " +
+  "evolves. The Free Preview doesn't include live TradingView access or the invite-only " +
+  "indicator — when you're ready for live chart triage, the paid beta is the path.";
+const PAID_SUCCESS_MESSAGE =
+  "Request received. Next: complete the secure checkout below — it's hosted by Lemon Squeezy. " +
+  "After payment confirmation, we review your TradingView username and grant invite-only access " +
+  "manually (usually within 24-48 hours), then send your setup instructions.";
+const PAID_LINK_PENDING_MESSAGE =
+  "Request received. We couldn't open the secure checkout automatically, so a founder will email " +
+  "your Lemon Squeezy checkout link. After payment confirmation, TradingView access is granted " +
+  "manually and your setup instructions follow.";
 
 export default function BetaSignupForm({
   initialPlan,
@@ -69,7 +79,6 @@ export default function BetaSignupForm({
         return;
       }
 
-      const nextMessage = CAPTURE_SUCCESS_MESSAGE;
       let link: string | null = null;
       try {
         const co = await fetch("/api/beta-checkout", {
@@ -87,6 +96,13 @@ export default function BetaSignupForm({
       } catch {
         /* Checkout is best-effort after server-confirmed capture. */
       }
+
+      const isPaidPlan = plans.find((p) => p.id === plan)?.paid ?? false;
+      const nextMessage = isPaidPlan
+        ? link
+          ? PAID_SUCCESS_MESSAGE
+          : PAID_LINK_PENDING_MESSAGE
+        : FREE_SUCCESS_MESSAGE;
 
       setMessage(nextMessage);
       setPaymentLink(link);
@@ -108,12 +124,18 @@ export default function BetaSignupForm({
           {paymentLink && (
             <div style={{ marginTop: "0.9rem" }}>
               {isUrl ? (
-                <a
-                  href={paymentLink}
-                  className={`${styles.btn} ${styles.btnPrimary} ${styles.fullBtn}`}
-                >
-                  Complete payment &rarr;
-                </a>
+                <>
+                  <a
+                    href={paymentLink}
+                    className={`${styles.btn} ${styles.btnPrimary} ${styles.fullBtn}`}
+                  >
+                    Complete secure checkout &rarr;
+                  </a>
+                  <p className={styles.consent} style={{ marginTop: "0.6rem", textAlign: "center" }}>
+                    Checkout is hosted by Lemon Squeezy. TradingView access is granted manually
+                    after payment confirmation.
+                  </p>
+                </>
               ) : (
                 <div
                   style={{
@@ -128,7 +150,7 @@ export default function BetaSignupForm({
                 >
                   {paymentLink}
                   <div style={{ marginTop: "0.4rem", color: "var(--fg-dim)" }}>
-                    A founder will send your secure payment link here.
+                    A founder will email your secure Lemon Squeezy checkout link.
                   </div>
                 </div>
               )}
@@ -137,7 +159,11 @@ export default function BetaSignupForm({
           <div className={styles.submitRow}>
             <Link
               href="/beta/onboarding"
-              className={`${styles.btn} ${styles.btnPrimary} ${styles.fullBtn}`}
+              className={
+                paymentLink && isUrl
+                  ? `${styles.btn} ${styles.fullBtn}`
+                  : `${styles.btn} ${styles.btnPrimary} ${styles.fullBtn}`
+              }
             >
               How access works &rarr;
             </Link>
@@ -148,9 +174,13 @@ export default function BetaSignupForm({
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate id="join">
+    <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      <div className={styles.formKicker}>
+        <span>Access intake</span>
+        <span>manual review desk</span>
+      </div>
       <div className={styles.field}>
-        <span className={styles.label}>Choose your plan</span>
+        <span className={styles.label}>Choose your access path</span>
         <div className={styles.planRow}>
           {plans.map((p) => (
             <button
@@ -182,7 +212,7 @@ export default function BetaSignupForm({
 
       <div className={styles.row2}>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="tv">TradingView username</label>
+          <label className={styles.label} htmlFor="tv">TradingView username · for paid manual access</label>
           <input id="tv" className={styles.input} value={form.tvUsername}
             onChange={(e) => update("tvUsername", e.target.value)} placeholder="e.g. range_reader" required />
         </div>
@@ -222,7 +252,8 @@ export default function BetaSignupForm({
         />
         <span>
           I understand RangeClarity is an educational market-structure visualization tool, not
-          financial advice, and access is manually reviewed.
+          financial advice. Paid TradingView access is granted manually after payment confirmation
+          and review; the Free Preview includes no live TradingView access.
         </span>
       </label>
 
@@ -232,15 +263,16 @@ export default function BetaSignupForm({
         <button type="submit" className={`${styles.btn} ${styles.btnPrimary} ${styles.fullBtn}`}
           disabled={status === "submitting"}>
           {status === "submitting"
-            ? "Reserving your spot…"
+            ? "Submitting to the desk…"
             : selected && selected.paid
               ? `Request ${selected.label} (${selected.price})`
-              : "Join the free preview"}
+              : "Join the Free Preview"}
         </button>
       </div>
       <p className={styles.consent}>
         We&rsquo;ll only use your details to run the private beta. No spam, no signals,
-        no financial advice. Your TradingView username lets us grant invite-only access.
+        no financial advice. Your TradingView username is used for paid manual access grants
+        &mdash; the Free Preview doesn&rsquo;t grant TradingView access.
       </p>
     </form>
   );

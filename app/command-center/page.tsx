@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { readDoc, readPrompt, docSection, fileMeta, readQaSummary, listChecklist, readRoadmap } from "@/lib/ops/opsData";
 import CommandCenter from "./CommandCenter";
 
@@ -12,10 +13,12 @@ export const runtime = "nodejs";
 export const metadata: Metadata = {
   title: "RangeClarity Command Center",
   description: "Internal founder workbench.",
-  robots: { index: false, follow: false },
+  robots: { index: false, follow: false, noarchive: true },
 };
 
 export default function CommandCenterPage() {
+  if (process.env.RC_INTERNAL_PAGES_ENABLED !== "true") notFound();
+
   const status = readDoc("docs/ops/current-loop-status.md");
   const qa = readQaSummary();
   const decisions = listChecklist(readDoc("docs/ops/founder-decision-queue.md"));

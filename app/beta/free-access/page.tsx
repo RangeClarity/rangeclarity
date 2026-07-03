@@ -3,10 +3,22 @@ import Link from "next/link";
 import styles from "../beta.module.css";
 import FreeAccessForm from "./FreeAccessForm";
 
+/** Minimal geometric fox seal — matches the /beta access-desk mark. */
+function FoxSeal({ size = 22 }: { size?: number }) {
+  return (
+    <svg className={styles.sealGlyph} width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path d="M32 11 L15 4 L8 21 L14 35 L32 57 L50 35 L56 21 L49 4 Z" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="miter" />
+      <path d="M22 32 L32 45 L42 32" stroke="currentColor" strokeWidth="2.4" />
+      <path d="M23 21.8 l3.4 3.4 -3.4 3.4 -3.4 -3.4 Z" fill="var(--accent, #e8a13d)" />
+      <path d="M41 21.8 l3.4 3.4 -3.4 3.4 -3.4 -3.4 Z" fill="var(--accent, #e8a13d)" />
+    </svg>
+  );
+}
+
 export const metadata: Metadata = {
-  title: "RangeClarity — 7-Day Free Access",
+  title: "RangeClarity — Free Preview",
   description:
-    "Request 7-day free access to the RangeClarity invite-only TradingView indicator. Submit your email and TradingView username; eligible users are added manually.",
+    "Join the RangeClarity Free Preview: docs, sample Report Cards, and product updates. Preview only — no live TradingView access on the free tier.",
   robots: { index: false },
 };
 
@@ -16,7 +28,7 @@ export default function FreeAccessPage() {
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link href="/" className={styles.brand}>
-            <span className={styles.brandMark} />RangeClarity <small>Beta</small>
+            <FoxSeal />RangeClarity <small>Beta</small>
           </Link>
           <nav className={styles.headerNav}>
             <Link href="/beta">Beta home</Link>
@@ -26,18 +38,24 @@ export default function FreeAccessPage() {
 
       <main className={styles.main}>
         <section className={styles.section} style={{ borderTop: "none" }}>
-          <span className={styles.eyebrow}>7-Day Free Access</span>
+          <span className={styles.eyebrow}>Free Preview</span>
           <h2 className={styles.h2}>
-            Try RangeClarity for <span style={{ color: "var(--accent)" }}>7 days</span>
+            See the <span style={{ color: "var(--accent)" }}>Free Preview</span>
           </h2>
           <p className={styles.lead}>
-            Submit your email and TradingView username, and we&rsquo;ll manually add eligible users to
-            the invite-only TradingView indicator. Access is reviewed by hand and may take up to
-            24&ndash;48 hours during beta &mdash; no instant access, no automation.
+            Free Preview lets you inspect the RangeClarity language and sample materials before
+            joining the paid beta: preview notes, product updates, limited sample Report Card
+            previews, and beta availability updates. It is <b style={{ color: "var(--fg)" }}>not
+            live chart access</b> &mdash; no invite-only indicator access, no checkout, no trial,
+            and no manual TradingView grant on the free path. Live triage is part of the paid
+            beta.
           </p>
           <div className={styles.formWrap}>
             <FreeAccessForm />
           </div>
+          <p className={styles.payNote} style={{ marginTop: "0.9rem" }}>
+            Want live triage on your own charts? <Link href="/beta" style={{ color: "var(--accent)" }}>Get Beta Access &rarr;</Link>
+          </p>
           <p className={styles.payNote} style={{ marginTop: "0.9rem" }}>
             RangeClarity is an educational market-structure visualization tool. No financial advice,
             no buy/sell signals, no predictions, no guaranteed results.

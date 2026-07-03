@@ -28,7 +28,7 @@ export const PLAN_CONFIG: Record<SelectedPlan, PlanConfig> = {
     paid: false,
     manualPaymentLink: null,
     blurb:
-      "Docs preview, product updates, and a spot on the list. No invite-only indicator access on the free tier.",
+      "Preview notes, product updates, and limited sample Report Card previews. No live TradingView access on the free tier.",
   },
   beta_29: {
     id: "beta_29",
@@ -37,7 +37,7 @@ export const PLAN_CONFIG: Record<SelectedPlan, PlanConfig> = {
     paid: true,
     manualPaymentLink: STANDARD_CHECKOUT_LINK,
     blurb:
-      "Core beta access to the RangeClarity TradingView indicator.",
+      "Core beta access: the RangeClarity TradingView indicator after review, the setup guide, and the 10-Chart Attention Journal.",
   },
   pro_beta_49: {
     id: "pro_beta_49",
@@ -46,7 +46,7 @@ export const PLAN_CONFIG: Record<SelectedPlan, PlanConfig> = {
     paid: true,
     manualPaymentLink: EXTENDED_CHECKOUT_LINK,
     blurb:
-      "Extended beta access with priority updates, deeper setup guidance, and early access to upcoming RangeClarity improvements.",
+      "Everything in Standard plus the Sample Report Card Pack, Founder Calibration Notes, priority beta feedback review, deeper setup guidance, and earlier product iteration notes.",
   },
 };
 
