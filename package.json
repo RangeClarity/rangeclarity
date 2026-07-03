@@ -12,6 +12,9 @@
     "test": "node scripts/test/run-tests.mjs",
     "test:unit": "vitest run",
     "test:e2e": "playwright test -c tests/playwright.config.ts",
+    "test:e2e:headed": "playwright test -c tests/playwright.config.ts --headed",
+    "test:e2e:ui": "playwright test -c tests/playwright.config.ts --ui",
+    "test:e2e:trace": "playwright test -c tests/playwright.config.ts --trace on",
     "verify": "npm run health && npm run build",
     "health": "npm run typecheck && npm run lint && npm run test",
     "ops:status": "node scripts/ops-status.mjs"
@@ -23,6 +26,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.1.0",
+    "@playwright/test": "^1.61.1",
     "@types/node": "^20.14.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
