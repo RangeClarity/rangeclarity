@@ -1,0 +1,179 @@
+{
+  "version": "1.0.0",
+  "fixtureId": "rc-vpf-meridian-zero-clear-v1",
+  "immutable": true,
+  "viewports": {
+    "desktop": { "width": 1440, "height": 1024, "deviceScaleFactor": 1 },
+    "mobile": { "width": 390, "height": 844, "deviceScaleFactor": 1 },
+    "qaOnly": [
+      { "width": 430, "height": 932 },
+      { "width": 900, "height": 900 },
+      { "width": 1180, "height": 900 },
+      { "width": 1280, "height": 800 }
+    ]
+  },
+  "copy": {
+    "headline": "Most charts do not deserve attention today.",
+    "support": "RangeClarity turns chart structure into one attention state — SKIP, WATCH, or CLEAR — and shows what is still missing.",
+    "primaryCta": "See the 10-Chart Test",
+    "secondaryCta": "Get Beta Access",
+    "trustLine": "No signals. No prediction. Just chart clarity.",
+    "illustrativeLabel": "Illustrative product UI · Fictional chart data"
+  },
+  "semantics": {
+    "chartStates": ["SKIP", "WATCH", "CLEAR"],
+    "stateDefinitions": {
+      "SKIP": "This chart has not earned further attention in this review pass.",
+      "WATCH": "Structure deserves attention, but one binding condition remains unresolved.",
+      "CLEAR": "Structure currently permits closer attention and deeper analysis."
+    },
+    "watchIsNot": "Get ready",
+    "clearIsNot": "Buy",
+    "instruction": "None",
+    "prohibitedLanguage": [
+      "buy", "sell", "entry", "exit", "target", "stop loss", "take profit",
+      "signal", "prediction", "winner", "best chart", "opportunity", "expected return"
+    ]
+  },
+  "selectedReading": {
+    "chartId": "meridian-08",
+    "label": "Meridian 08",
+    "timeframe": "1D",
+    "state": "WATCH",
+    "statement": "Structure is visible. Confirmation is not.",
+    "missingPieceLabel": "Why not higher?",
+    "missingPiece": "Breakout not confirmed",
+    "phase": "Breakout Watch",
+    "chase": "Low",
+    "instruction": "None"
+  },
+  "session": {
+    "sessionId": "review-set-10-v1",
+    "totalCharts": 10,
+    "selectedChartId": "meridian-08",
+    "activeDistribution": { "SKIP": 8, "WATCH": 2, "CLEAR": 0 },
+    "completeResult": {
+      "eyebrow": "SESSION RESULT",
+      "headline": "0 of 10 charts earned CLEAR.",
+      "distribution": "8 SKIP · 2 WATCH · 0 CLEAR",
+      "status": "complete"
+    }
+  },
+  "charts": [
+    { "id": "aster-01", "label": "Aster 01", "timeframe": "1D", "state": "SKIP", "missingPiece": null, "thumbnailSeriesRef": "thumb-01" },
+    { "id": "basin-02", "label": "Basin 02", "timeframe": "1D", "state": "SKIP", "missingPiece": null, "thumbnailSeriesRef": "thumb-02" },
+    { "id": "cinder-03", "label": "Cinder 03", "timeframe": "1D", "state": "SKIP", "missingPiece": null, "thumbnailSeriesRef": "thumb-03" },
+    { "id": "delta-04", "label": "Delta 04", "timeframe": "1D", "state": "SKIP", "missingPiece": null, "thumbnailSeriesRef": "thumb-04" },
+    { "id": "ember-05", "label": "Ember 05", "timeframe": "1D", "state": "SKIP", "missingPiece": null, "thumbnailSeriesRef": "thumb-05" },
+    { "id": "fjord-06", "label": "Fjord 06", "timeframe": "1D", "state": "SKIP", "missingPiece": null, "thumbnailSeriesRef": "thumb-06" },
+    { "id": "grove-07", "label": "Grove 07", "timeframe": "1D", "state": "SKIP", "missingPiece": null, "thumbnailSeriesRef": "thumb-07" },
+    { "id": "meridian-08", "label": "Meridian 08", "timeframe": "1D", "state": "WATCH", "missingPiece": "Breakout not confirmed", "phase": "Breakout Watch", "chase": "Low", "thumbnailSeriesRef": "thumb-08", "fullSeriesRef": "meridian-08-1d" },
+    { "id": "north-09", "label": "North 09", "timeframe": "1D", "state": "WATCH", "missingPiece": null, "thumbnailSeriesRef": "thumb-09" },
+    { "id": "orbit-10", "label": "Orbit 10", "timeframe": "1D", "state": "SKIP", "missingPiece": null, "thumbnailSeriesRef": "thumb-10" }
+  ],
+  "chartGeometry": {
+    "series": {
+      "meridian-08-1d": {
+        "kind": "fictional-ohlcv",
+        "requiredBarCount": 48,
+        "checksum": "sha256:02491c5d8160ed43942abc47a0ee2e211e7d5e60c85b02aa78d1649ee7ccf094",
+        "bars": [
+          { "time": "2026-01-05", "open": 100.5, "high": 101.06, "low": 100.2, "close": 100.46, "volume": 978856 },
+          { "time": "2026-01-06", "open": 100.17, "high": 101.39, "low": 99.37, "close": 100.46, "volume": 1291490 },
+          { "time": "2026-01-07", "open": 100.14, "high": 101.44, "low": 99.49, "close": 100.49, "volume": 1376567 },
+          { "time": "2026-01-08", "open": 100.46, "high": 101.94, "low": 100.03, "close": 101.15, "volume": 1225884 },
+          { "time": "2026-01-09", "open": 101.43, "high": 103.01, "low": 100.6, "close": 102.14, "volume": 1239271 },
+          { "time": "2026-01-12", "open": 101.91, "high": 102.72, "low": 101.37, "close": 102.41, "volume": 1235566 },
+          { "time": "2026-01-13", "open": 102.1, "high": 102.66, "low": 101.28, "close": 102.04, "volume": 909506 },
+          { "time": "2026-01-14", "open": 101.89, "high": 102.35, "low": 101.09, "close": 101.64, "volume": 1257326 },
+          { "time": "2026-01-15", "open": 101.42, "high": 102.67, "low": 101.16, "close": 101.77, "volume": 1145188 },
+          { "time": "2026-01-16", "open": 101.86, "high": 102.66, "low": 101.03, "close": 101.94, "volume": 1032396 },
+          { "time": "2026-01-19", "open": 101.61, "high": 102.74, "low": 100.98, "close": 102.01, "volume": 1224955 },
+          { "time": "2026-01-20", "open": 102.17, "high": 102.78, "low": 101.49, "close": 102.44, "volume": 875395 },
+          { "time": "2026-01-21", "open": 102.32, "high": 104.08, "low": 101.91, "close": 103.16, "volume": 902690 },
+          { "time": "2026-01-22", "open": 103.44, "high": 105.27, "low": 102.84, "close": 104.33, "volume": 1317892 },
+          { "time": "2026-01-23", "open": 104.05, "high": 105.22, "low": 103.32, "close": 104.75, "volume": 921627 },
+          { "time": "2026-01-26", "open": 105.03, "high": 106.17, "low": 104.77, "close": 105.32, "volume": 1372923 },
+          { "time": "2026-01-27", "open": 105.48, "high": 106.25, "low": 105, "close": 105.43, "volume": 1056560 },
+          { "time": "2026-01-28", "open": 105.55, "high": 105.92, "low": 104.28, "close": 105.05, "volume": 1412400 },
+          { "time": "2026-01-29", "open": 105.35, "high": 105.93, "low": 104.79, "close": 105.13, "volume": 1415780 },
+          { "time": "2026-01-30", "open": 105.16, "high": 105.82, "low": 103.71, "close": 104.51, "volume": 1140008 },
+          { "time": "2026-02-02", "open": 104.63, "high": 105.32, "low": 103.8, "close": 104.67, "volume": 1402516 },
+          { "time": "2026-02-03", "open": 104.77, "high": 105.65, "low": 104.07, "close": 104.83, "volume": 1277772 },
+          { "time": "2026-02-04", "open": 105.09, "high": 105.86, "low": 104.65, "close": 105.54, "volume": 1188768 },
+          { "time": "2026-02-05", "open": 105.73, "high": 106.4, "low": 105.17, "close": 105.64, "volume": 925148 },
+          { "time": "2026-02-06", "open": 105.51, "high": 106.65, "low": 104.75, "close": 105.94, "volume": 1072553 },
+          { "time": "2026-02-09", "open": 105.98, "high": 106.63, "low": 105.3, "close": 105.85, "volume": 1215063 },
+          { "time": "2026-02-10", "open": 106.13, "high": 107.09, "low": 105.48, "close": 105.87, "volume": 1352695 },
+          { "time": "2026-02-11", "open": 105.53, "high": 105.83, "low": 104.51, "close": 105.05, "volume": 1202003 },
+          { "time": "2026-02-12", "open": 104.7, "high": 105.04, "low": 103.42, "close": 103.79, "volume": 1083428 },
+          { "time": "2026-02-13", "open": 104.02, "high": 104.3, "low": 102.84, "close": 103.31, "volume": 872848 },
+          { "time": "2026-02-16", "open": 103.57, "high": 104.23, "low": 102.93, "close": 103.38, "volume": 864211 },
+          { "time": "2026-02-17", "open": 103.55, "high": 104.56, "low": 103.28, "close": 103.87, "volume": 1291772 },
+          { "time": "2026-02-18", "open": 103.92, "high": 104.76, "low": 103.49, "close": 104.4, "volume": 1198256 },
+          { "time": "2026-02-19", "open": 104.14, "high": 105.42, "low": 103.64, "close": 104.72, "volume": 1216172 },
+          { "time": "2026-02-20", "open": 104.7, "high": 106.26, "low": 104.42, "close": 105.52, "volume": 836423 },
+          { "time": "2026-02-23", "open": 105.71, "high": 106.38, "low": 105.26, "close": 106, "volume": 1091203 },
+          { "time": "2026-02-24", "open": 105.82, "high": 106.73, "low": 105.08, "close": 106.17, "volume": 1031239 },
+          { "time": "2026-02-25", "open": 106.35, "high": 107.13, "low": 105.47, "close": 106.1, "volume": 1106114 },
+          { "time": "2026-02-26", "open": 105.94, "high": 106.8, "low": 105.42, "close": 105.91, "volume": 1338935 },
+          { "time": "2026-02-27", "open": 106.14, "high": 106.96, "low": 105.4, "close": 106.51, "volume": 1556227 },
+          { "time": "2026-03-02", "open": 106.38, "high": 107.1, "low": 106.1, "close": 106.39, "volume": 1665517 },
+          { "time": "2026-03-03", "open": 106.29, "high": 106.86, "low": 105.43, "close": 106.41, "volume": 1679990 },
+          { "time": "2026-03-04", "open": 106.29, "high": 107.44, "low": 105.93, "close": 107.04, "volume": 1216010 },
+          { "time": "2026-03-05", "open": 106.69, "high": 107.9, "low": 105.84, "close": 107.11, "volume": 1631215 },
+          { "time": "2026-03-06", "open": 107.29, "high": 108.82, "low": 106.67, "close": 108.01, "volume": 1114143 },
+          { "time": "2026-03-09", "open": 108.31, "high": 109.74, "low": 108.05, "close": 108.99, "volume": 1262167 },
+          { "time": "2026-03-10", "open": 108.94, "high": 109.83, "low": 107.95, "close": 108.68, "volume": 1712862 },
+          { "time": "2026-03-11", "open": 108.53, "high": 109.54, "low": 107.94, "close": 108.66, "volume": 1333861 }
+        ]
+      }
+    },
+    "overlays": {
+      "rangeBoundary": {
+        "enabled": true,
+        "kind": "illustrative-structural-boundary",
+        "upperPrice": 109.6,
+        "lowerPrice": 103.2
+      },
+      "missingPieceCallout": {
+        "enabled": false,
+        "reason": "No validated contract maps Missing Piece to an exact chart coordinate."
+      }
+    }
+  },
+  "renderStates": {
+    "hero.resolved": {
+      "stage": "resolved",
+      "visibleChartIds": ["meridian-08", "north-09"],
+      "withheldChartIds": ["aster-01", "basin-02", "cinder-03", "delta-04", "ember-05", "fjord-06", "grove-07", "orbit-10"]
+    },
+    "desk.watch.queueClosed": { "sessionStatus": "active", "queueOpen": false },
+    "desk.watch.queueOpen": { "sessionStatus": "active", "queueOpen": true },
+    "desk.zeroClear.queueClosed": { "sessionStatus": "complete", "queueOpen": false }
+  },
+  "motion": {
+    "sequenceMs": 3000,
+    "stages": [
+      { "name": "noise", "fromMs": 0, "toMs": 300 },
+      { "name": "compress", "fromMs": 300, "toMs": 850 },
+      { "name": "withhold", "fromMs": 850, "toMs": 1250 },
+      { "name": "retain", "fromMs": 1250, "toMs": 1800 },
+      { "name": "expand", "fromMs": 1800, "toMs": 2250 },
+      { "name": "lock", "fromMs": 2250, "toMs": 2600 },
+      { "name": "explain", "fromMs": 2600, "toMs": 2850 },
+      { "name": "resolve", "fromMs": 2850, "toMs": 3000 }
+    ],
+    "resolvedHoldMs": 5000,
+    "reducedMotion": "Render hero.resolved immediately with no essential information lost.",
+    "flashing": false
+  },
+  "capture": {
+    "animationState": "frozen",
+    "scrollY": 0,
+    "cursorVisible": false,
+    "browserChromeVisible": false,
+    "theme": "fixed-dark",
+    "locale": "en-US"
+  }
+}

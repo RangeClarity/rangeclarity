@@ -147,7 +147,7 @@ export default function CommandCenter({ state, qa, roadmap, decisions, reports, 
             <h2 className={styles.panelTitle}><span className={styles.n}>2</span> Project memory</h2>
             <p className={styles.tagline}>Simple chart. Complex engine.<br />No signals. No noise. Just structure.<br />Clarity over noise.</p>
             <ul className={styles.bullets} style={{ marginTop: "0.6rem" }}>
-              <li className={styles.price}><span className={styles.mk}>$</span><span>RangeClarity <b>Beta — $29/mo</b> · Pro Beta <b>— $49/mo</b></span></li>
+              <li className={styles.price}><span className={styles.mk}>$</span><span>Standard Beta <b>— $29.90</b> · Extended Beta <b>— $49.90</b> · no monthly pricing</span></li>
               <li><span className={styles.mk}>✓</span><span>Allowed: structure · clarity · range · location · zones · quality · extension · context</span></li>
               <li className={styles.bad}><span className={styles.mk}>✕</span><span>Forbidden: buy/sell, entry/exit, wait, prediction, win-rate, profit, financial advice</span></li>
               <li><span className={styles.mk}>▸</span><span>Pine / TradingView indicator first; website supports beta access + onboarding</span></li>

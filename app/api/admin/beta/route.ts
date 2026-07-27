@@ -14,26 +14,46 @@ import {
 
 export const runtime = "nodejs";
 
-// Gate for the manual-fulfilment console. Set ADMIN_TOKEN in the environment
-// for any shared/hosted use; the dev default is for local only.
-const TOKEN = process.env.ADMIN_TOKEN ?? "rc-beta-admin-dev";
+// Gate for the manual-fulfilment console. ADMIN_TOKEN must be set explicitly in
+// the environment (including local dev). No fallback token exists: if the env is
+// missing, the route fails closed with 503 and never authorizes anyone.
+function adminToken(): string | null {
+  const token = process.env.ADMIN_TOKEN;
+  return token && token.trim() !== "" ? token : null;
+}
 
-function authed(request: Request): boolean {
+function misconfigured() {
+  // Fail closed; do not reveal configuration details beyond the env var name.
+  return NextResponse.json(
+    { ok: false, error: "Admin console is not configured (ADMIN_TOKEN missing)." },
+    { status: 503 },
+  );
+}
+
+function authed(request: Request, token: string): boolean {
   const url = new URL(request.url);
   const provided =
     request.headers.get("x-admin-token") ?? url.searchParams.get("token") ?? "";
-  return Boolean(TOKEN) && provided === TOKEN;
+  return provided === token;
 }
 
 export async function GET(request: Request) {
-  if (!authed(request)) {
+  const token = adminToken();
+  if (!token) {
+    return misconfigured();
+  }
+  if (!authed(request, token)) {
     return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
   }
   return NextResponse.json({ ok: true, signups: await listSignups() });
 }
 
 export async function POST(request: Request) {
-  if (!authed(request)) {
+  const token = adminToken();
+  if (!token) {
+    return misconfigured();
+  }
+  if (!authed(request, token)) {
     return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
   }
   let body: { action?: unknown; id?: unknown; override?: unknown; notes?: unknown; plan?: unknown };

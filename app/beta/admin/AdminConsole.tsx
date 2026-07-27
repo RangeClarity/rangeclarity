@@ -18,9 +18,9 @@ type Signup = {
 };
 
 const PLAN_LABEL: Record<string, string> = {
-  free_preview: "Free $0",
-  beta_29: "Beta $29",
-  pro_beta_49: "Pro $49",
+  free_preview: "Free Preview $0",
+  beta_29: "Standard Beta $29.90",
+  pro_beta_49: "Extended Beta $49.90",
 };
 
 function overdue(s: Signup): boolean {
@@ -107,7 +107,7 @@ export default function AdminConsole() {
         <div style={{ marginTop: "1.1rem", overflowX: "auto" }}>
           <p className={styles.payNote} style={{ marginBottom: "0.6rem" }}>
             {rows.length} signup{rows.length === 1 ? "" : "s"}. Mark payment received, then grant TradingView access
-            (guard requires a TV username + a paid $29/$49 plan unless override is on).
+            (guard requires a TV username + a paid $29.90/$49.90 plan unless override is on).
           </p>
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 820 }}>
             <thead><tr>
@@ -122,9 +122,9 @@ export default function AdminConsole() {
                   <td style={cell}>
                     <select defaultValue={r.selectedPlan} onChange={(e) => post({ action: "set_plan", id: r.id, plan: e.target.value })}
                       style={{ ...btn, marginRight: 0 }}>
-                      <option value="free_preview">Free $0</option>
-                      <option value="beta_29">Beta $29</option>
-                      <option value="pro_beta_49">Pro $49</option>
+                      <option value="free_preview">Free Preview $0</option>
+                      <option value="beta_29">Standard Beta $29.90</option>
+                      <option value="pro_beta_49">Extended Beta $49.90</option>
                     </select>
                   </td>
                   <td style={{ ...cell, color: statusColor(r.paymentStatus) }}>{r.paymentStatus}</td>

@@ -1,663 +1,621 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import styles from "./clarityGate.module.css";
 import FoxSeal from "./components/FoxSeal";
-import GateStage from "./components/GateStage";
-
-/* ============================================================
-   Clarity Gate v1 — design prototype (NOT mounted at "/").
-   Direction 2 (Clarity Gate / Attention Filter) seasoned with
-   Direction 1 (Nocturnal Market Intelligence).
-
-   The homepage is the machine: ten charts go in, most are
-   rejected, a few earn WATCH, CLEAR is rare. Single amber
-   fox-eye accent; no teal identity; no trade-action language.
-   Internal-only route: /designs/* is gated by
-   RC_INTERNAL_PAGES_ENABLED === "true" (404 otherwise).
-   ============================================================ */
+import styles from "./clarityGate.module.css";
 
 export const metadata: Metadata = {
   title: "RangeClarity — Clarity Gate v1 (design prototype)",
   description:
-    "Prototype: the clarity machine. Ten charts go in, most are rejected, CLEAR is rare. RC Score is permission, not prediction.",
+    "Prototype: a TradingView attention filter with one state and the reason attached. RC Score is permission, not prediction.",
   robots: { index: false },
 };
 
-const X_URL = "https://x.com/GetRangeClarity";
+const PAID_ACCESS_NOTE =
+  "Paid TradingView access is granted manually after payment confirmation and review, typically within 24–48 hours during beta.";
 
-/** Simple X glyph — two clean strokes in the house line style. */
-function XGlyph({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M4 4 L20 20 M20 4 L4 20" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" />
-    </svg>
-  );
-}
+const FAQS = [
+  {
+    question: "What is RangeClarity?",
+    answer:
+      "A TradingView clarity layer that filters current chart structure into SKIP, WATCH, or CLEAR with the reason attached.",
+  },
+  {
+    question: "What do the three states mean, and why can a session have no CLEAR?",
+    answer:
+      "SKIP has not earned deeper attention; WATCH retains a named unresolved piece; CLEAR passed a strict attention threshold. CLEAR is rare, and a valid session may contain none. No state is an instruction.",
+  },
+  {
+    question: "What is in Free Preview?",
+    answer:
+      "Preview notes, sample Report Cards, product updates, and lead capture only. It has no live TradingView access, invite-only indicator access, checkout, trial, or Private Beta Desk.",
+  },
+  {
+    question: "What differs between Standard and Extended?",
+    answer:
+      "Standard is the complete core beta. Extended adds the Sample Report Card Pack, Founder Calibration Notes, priority beta feedback review, deeper setup guidance, and earlier product iteration notes.",
+  },
+  {
+    question: "When is TradingView access granted?",
+    answer:
+      "After payment confirmation and manual review, typically within 24–48 hours during beta.",
+  },
+  {
+    question: "What is the Private Beta Desk?",
+    answer:
+      "A paid-only, manually invited, Discord-backed onboarding, setup, product-feedback, and calibration space with no public invite.",
+  },
+  {
+    question: "Are roadmap concepts included?",
+    answer:
+      "No. Only the TradingView Clarity Layer and Beta Access Pack milestone is available in paid beta. Concept scope and timing may change.",
+  },
+  {
+    question: "Does RangeClarity provide financial advice?",
+    answer:
+      "No. RangeClarity provides attention context, not signals, targets, predictions, entries, exits, or financial advice.",
+  },
+] as const;
 
-/** Beta Desk glyph — quiet console mark with fox-eye dots. No brand mimicry. */
-function DeskGlyph({ size = 18, eyeColor }: { size?: number; eyeColor?: string }) {
-  const eyes = eyeColor ?? "var(--gAmber, #E8A13D)";
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="3" y="5" width="18" height="13" rx="2" stroke="currentColor" strokeWidth="2" />
-      <path d="M8 21 h8" stroke="currentColor" strokeWidth="2" />
-      <path d="M8.6 10.4 l1.8 1.8 -1.8 1.8 -1.8 -1.8 Z" fill={eyes} />
-      <path d="M15.4 10.4 l1.8 1.8 -1.8 1.8 -1.8 -1.8 Z" fill={eyes} />
-    </svg>
-  );
-}
+const STATES = [
+  {
+    name: "SKIP",
+    body: "The current structure has not earned deeper attention.",
+    boundary: "It does not predict that price cannot move.",
+    tone: styles.skip,
+  },
+  {
+    name: "WATCH",
+    body: "Some clarity is present; a named piece remains unresolved.",
+    boundary: "It is not a prompt to prepare for action.",
+    tone: styles.watch,
+  },
+  {
+    name: "CLEAR",
+    body: "The current structure passed a strict attention threshold.",
+    boundary: "It is rare and is not an instruction.",
+    tone: styles.clear,
+  },
+] as const;
 
-const FAQS: { q: string; a: string }[] = [
+const MANUAL_STEPS = [
   {
-    q: "Does RangeClarity give signals?",
-    a: "No. RangeClarity does not tell you what to buy, sell, hold, or trade. It helps decide whether a chart deserves attention before deeper review — with the reason attached. No signals. No targets. No trade calls.",
+    title: "Username + intake",
+    copy: "Submit your access request with the exact TradingView username and requested beta context.",
   },
   {
-    q: "What is RC Score?",
-    a: "A read of how structurally clear a chart is right now. RC Score is permission to inspect, not prediction: a high score means the chart has earned a closer look, not that anything will happen next. High scores are rare by design.",
+    title: "Hosted checkout",
+    copy: "For a paid plan, complete payment through the existing Lemon Squeezy hosted checkout.",
   },
   {
-    q: "What do SKIP, WATCH, and CLEAR mean?",
-    a: "Attention states. SKIP: the chart has not earned focus, and you see why. WATCH: one condition away — the Missing Piece names it. CLEAR: rare, structurally clean. States describe attention, never action. SKIP does not mean price cannot move. CLEAR does not mean buy.",
+    title: "Payment confirmation + review",
+    copy: "Payment is confirmed and the access request is reviewed.",
   },
   {
-    q: "Why is CLEAR rare?",
-    a: "Because false confidence is the enemy. If too many charts are CLEAR, the filter is too generous. Some scans produce no CLEAR charts — that is the point.",
+    title: "Manual access + materials",
+    copy: "TradingView beta access and the paid materials are delivered after review.",
   },
+] as const;
+
+const ROADMAP = [
   {
-    q: "What if a SKIP chart moves later?",
-    a: "SKIP is an attention decision, not a prediction about future price. The product is built to reject weak attention, not to forecast.",
+    title: "TradingView Clarity Layer + Beta Access Pack",
+    status: "AVAILABLE IN PAID BETA",
+    current: true,
   },
-  {
-    q: "What if a CLEAR chart fails?",
-    a: "CLEAR means the chart deserves closer review. It does not mean a trade should be taken or that a future move is likely.",
-  },
-  {
-    q: "What are Founder Calibration Notes?",
-    a: "Product notes that explain how RangeClarity interprets chart clarity during beta: how SKIP, WATCH, and CLEAR are read, what the product treats as noise, and how the attention filter is being sharpened. They are not market commentary or trading advice.",
-  },
-  {
-    q: "How do I get access?",
-    a: "Register with your exact TradingView username, complete the checkout hosted by Lemon Squeezy, and after payment confirmation a real person reviews and grants invite-only access manually — typically within 24–48 hours during beta. Access is not instant or automatic.",
-  },
-  {
-    q: "What does Free Preview include?",
-    a: "Preview notes, product updates, limited sample Report Card previews, and beta availability updates. It is preview and lead capture only — no live TradingView access, no invite-only indicator access, no checkout, no trial.",
-  },
-  {
-    q: "Is this financial advice?",
-    a: "No. RangeClarity is an educational market-structure tool. It makes no performance promises. Markets carry risk; decisions and outcomes are your own.",
-  },
-];
+  { title: "Report Card Viewer", status: "CONCEPT — NOT INCLUDED NOW", current: false },
+  { title: "10-Chart Review Sessions", status: "CONCEPT — NOT INCLUDED NOW", current: false },
+  { title: "Calibration Library", status: "CONCEPT — NOT INCLUDED NOW", current: false },
+  { title: "Personal Triage Workflow", status: "CONCEPT — NOT INCLUDED NOW", current: false },
+] as const;
+
+const SCAN_STATES = ["skip", "watch", "skip", "skip", "clear", "skip", "watch", "skip", "skip", "skip"] as const;
 
 export default function ClarityGatePrototype() {
   return (
     <main className={styles.page}>
       <header className={styles.nav}>
         <div className={styles.navInner}>
-          <Link className={styles.brand} href="/">
-            <FoxSeal className={styles.brandSeal} size={26} />
-            RangeClarity
+          <Link className={styles.brand} href="/" aria-label="RangeClarity home">
+            <FoxSeal className={styles.brandSeal} size={28} />
+            <span>RangeClarity</span>
           </Link>
           <nav className={styles.navLinks} aria-label="Primary navigation">
-            <a href="#gate">The gate</a>
-            <a href="#how">How it works</a>
-            <a href="#pricing">Pricing</a>
+            <a href="#proof">Proof</a>
+            <a href="#access">Access</a>
             <a href="#faq">FAQ</a>
-            <a className={styles.navCta} href="/beta?plan=beta_29">
+            <Link className={styles.navCta} href="/beta?plan=beta_29">
               Get Beta Access
-            </a>
+            </Link>
           </nav>
         </div>
       </header>
 
-      {/* 1 — Gate hero */}
-      <section className={`${styles.container} ${styles.hero}`} id="gate">
+      {/* 1. Pain Gate hero */}
+      <section className={`${styles.container} ${styles.hero}`} aria-labelledby="hero-title">
         <div className={styles.heroGrid}>
-          <div>
-            <span className={styles.eyebrow}>Chart triage · attention filter</span>
-            <h1 className={styles.h1}>Most charts do not deserve attention today.</h1>
+          <div className={styles.heroCopy}>
+            <p className={styles.eyebrow}>TRADINGVIEW ATTENTION FILTER</p>
+            <h1 className={styles.h1} id="hero-title">
+              Stop wasting focus on noisy charts.
+            </h1>
             <p className={styles.heroLead}>
-              Attention is the scarce resource. RangeClarity filters for structure before you
-              spend focus — and answers one question: does this chart deserve attention?
+              RangeClarity is a TradingView clarity layer that filters chart structure into one
+              attention state — SKIP, WATCH, or CLEAR — with the reason attached.
             </p>
+            <p className={styles.proofLine}>One chart. One attention state. One reason.</p>
+            <div className={styles.stateChips} aria-label="Attention states">
+              <span className={`${styles.stateChip} ${styles.skip}`}>SKIP</span>
+              <span className={`${styles.stateChip} ${styles.watch}`}>WATCH</span>
+              <span className={`${styles.stateChip} ${styles.clear}`}>CLEAR</span>
+            </div>
             <div className={styles.ctaRow}>
-              <a className={`${styles.btn} ${styles.btnPrimary}`} href="/beta?plan=beta_29">
+              <Link className={`${styles.btn} ${styles.btnPrimary}`} href="/beta?plan=beta_29">
                 Get Beta Access
-              </a>
-              <a className={styles.btn} href="/beta/free-access">
+              </Link>
+              <Link className={`${styles.btn} ${styles.btnSecondary}`} href="/beta/free-access">
                 See Free Preview
-              </a>
+              </Link>
             </div>
-            <p className={styles.microNote}>
-              Checkout is hosted by Lemon Squeezy. TradingView access is granted manually after
-              payment confirmation and review.
-            </p>
+            <p className={styles.accessNote}>{PAID_ACCESS_NOTE}</p>
           </div>
-          <div>
-            <GateStage />
-            <p className={styles.microNote}>
-              Example labels are illustrative product UI, not market commentary or trading
-              recommendations.
-            </p>
+
+          <div
+            className={styles.heroProof}
+            role="img"
+            aria-label="Conceptual review sequence showing neutral TradingView chart context passing through a structure filter into a WATCH attention state with Participation unresolved and no instruction"
+          >
+            <div className={styles.proofCaption}>
+              <span>CONCEPTUAL REVIEW SEQUENCE · ILLUSTRATIVE PRODUCT VIEW</span>
+              <span>ATTENTION CONTEXT ONLY · NOT AN INSTRUCTION.</span>
+            </div>
+            <div className={styles.proofFlow}>
+              <div className={styles.chartModule}>
+                <div className={styles.moduleHead}>
+                  <strong>CURRENT TRADINGVIEW CHART CONTEXT</strong>
+                  <span>REVIEW INPUT</span>
+                </div>
+                <svg className={styles.neutralChart} viewBox="0 0 330 214" aria-hidden="true">
+                  <g className={styles.chartGrid}>
+                    <path d="M0 42H330M0 85H330M0 128H330M0 171H330" />
+                    <path d="M55 0V214M110 0V214M165 0V214M220 0V214M275 0V214" />
+                  </g>
+                  <g className={styles.structureLines}>
+                    <path d="M24 76L306 60" />
+                    <path d="M24 155L306 168" />
+                  </g>
+                  <g className={styles.candles}>
+                    <path d="M34 112V172M29 125H39V158H29Z" />
+                    <path d="M62 74V160M57 90H67V135H57Z" />
+                    <path d="M90 104V168M85 119H95V151H85Z" />
+                    <path d="M118 55V154M113 69H123V131H113Z" />
+                    <path d="M146 88V164M141 107H151V145H141Z" />
+                    <path d="M174 38V143M169 58H179V121H169Z" />
+                    <path d="M202 80V169M197 97H207V146H197Z" />
+                    <path d="M230 94V180M225 111H235V157H225Z" />
+                    <path d="M258 64V161M253 81H263V139H253Z" />
+                    <path d="M286 72V151M281 89H291V127H281Z" />
+                  </g>
+                </svg>
+              </div>
+
+              <div className={styles.filterModule} aria-label="STRUCTURE FILTER">
+                <div className={styles.filterCore}>
+                  <FoxSeal className={styles.filterSeal} size={38} />
+                </div>
+                <span>STRUCTURE FILTER</span>
+              </div>
+
+              <article className={styles.verdictCard}>
+                <div className={styles.verdictTop}>
+                  <div>
+                    <span className={styles.proofLabel}>ATTENTION STATE</span>
+                    <strong className={styles.verdictState}>WATCH</strong>
+                  </div>
+                  <span className={styles.rcMark}>RC</span>
+                </div>
+                <div className={styles.missingPiece}>
+                  <span className={styles.proofLabel}>MISSING PIECE</span>
+                  <strong>Participation unresolved</strong>
+                  <p>Current chart structure has not earned a CLEAR attention state.</p>
+                </div>
+                <dl className={styles.metricGrid}>
+                  <div>
+                    <dt>PHASE</dt>
+                    <dd>Neutral context</dd>
+                  </div>
+                  <div>
+                    <dt>CHASE CONTEXT</dt>
+                    <dd>Extended from balance</dd>
+                  </div>
+                  <div className={styles.instructionMetric}>
+                    <dt>INSTRUCTION</dt>
+                    <dd>None</dd>
+                  </div>
+                </dl>
+              </article>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 2 — Anatomy of a RangeClarity verdict */}
-      <section className={`${styles.container} ${styles.section}`} id="output">
-        <span className={styles.eyebrow}>Anatomy of a verdict</span>
-        <h2 className={styles.h2}>Every verdict comes with a reason.</h2>
-        <p className={styles.lead}>
-          RangeClarity does not stop at SKIP / WATCH / CLEAR. Every output includes the blocker,
-          the phase, and whether the move is already too stretched to study.
-        </p>
-        <div className={styles.anatStage}>
-          {/* left — the product output, numbered */}
-          <div className={`${styles.card} ${styles.anatCard}`}>
-            <div className={styles.cardHead}>
-              <span>RangeClarity Report Card</span>
-              <span className={styles.watchTag}>WATCH</span>
+      {/* 2. Illustrative refusal proof */}
+      <section className={`${styles.section} ${styles.sectionWarm}`} id="proof" aria-labelledby="scan-title">
+        <div className={styles.container}>
+          <div className={styles.sectionHead}>
+            <div>
+              <p className={styles.eyebrow}>REFUSAL BEHAVIOR</p>
+              <h2 className={styles.h2} id="scan-title">
+                Ten charts in. Most attention filtered out.
+              </h2>
             </div>
-            <div className={styles.anatRow}>
-              <span className={styles.anatNum}>01</span>
-              <span className={styles.cardKey}>State</span>
-              <span className={`${styles.cardVal} ${styles.cardValWatch}`}>WATCH</span>
-            </div>
-            <div className={styles.anatRow}>
-              <span className={styles.anatNum}>02</span>
-              <span className={styles.cardKey}>Missing Piece</span>
-              <span className={styles.cardVal}>Participation unresolved</span>
-            </div>
-            <div className={styles.anatRow}>
-              <span className={styles.anatNum}>03</span>
-              <span className={styles.cardKey}>Phase</span>
-              <span className={styles.cardVal}>Base reclaim</span>
-            </div>
-            <div className={styles.anatRow}>
-              <span className={styles.anatNum}>04</span>
-              <span className={styles.cardKey}>Chase</span>
-              <span className={styles.cardVal}>Elevated</span>
-            </div>
-            <FoxSeal className={styles.cardStamp} size={30} />
+            <p className={styles.sectionLead}>
+              This illustrative session shows how equal screen space does not mean equal attention.
+              A valid session may produce no CLEAR at all.
+            </p>
           </div>
-
-          {/* right — why each line matters */}
-          <div className={styles.anatCallouts}>
-            <div className={styles.anatCallout}>
-              <span className={styles.anatNum}>01</span>
-              <div>
-                <span className={styles.anatCalloutTitle}>State</span>
-                <p>The attention verdict. Should this chart even stay on your screen?</p>
-              </div>
+          <div className={styles.scanBoard}>
+            <div className={styles.proofCaption}>
+              <span>ILLUSTRATIVE SESSION — NOT AN EXPECTED FREQUENCY</span>
+              <span>ATTENTION STATE. NOT AN INSTRUCTION.</span>
             </div>
-            <div className={styles.anatCallout}>
-              <span className={styles.anatNum}>02</span>
-              <div>
-                <span className={styles.anatCalloutTitle}>Missing Piece</span>
-                <p>The blocker. Why clarity is not higher yet.</p>
-              </div>
-            </div>
-            <div className={styles.anatCallout}>
-              <span className={styles.anatNum}>03</span>
-              <div>
-                <span className={styles.anatCalloutTitle}>Phase</span>
-                <p>The structure context. Where the chart is in its current development.</p>
-              </div>
-            </div>
-            <div className={styles.anatCallout}>
-              <span className={styles.anatNum}>04</span>
-              <div>
-                <span className={styles.anatCalloutTitle}>Chase</span>
-                <p>The timing warning. Is the move already stretched?</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p className={styles.calloutBar}>
-          No instruction. No entry. No target. Just the reason behind the verdict.
-        </p>
-      </section>
-
-      {/* 3 — 10-chart recap */}
-      <section className={`${styles.container} ${styles.section}`} id="ten">
-        <span className={styles.eyebrow}>The 10-chart scan</span>
-        <h2 className={styles.h2}>Ten in. Seven rejected. Two watched. One clear.</h2>
-        <p className={styles.lead}>
-          RangeClarity rejects weak attention first. CLEAR is rare by design &mdash; and some
-          scans produce none.
-        </p>
-        <div
-          className={styles.scanGroups}
-          role="img"
-          aria-label="One scan result, grouped: seven SKIP rejected, two WATCH under review, one rare CLEAR"
-        >
-          <div className={styles.scanGroup}>
-            <div className={styles.scanGroupHead}>
-              <b>SKIP &times; 7</b>
-              <span>Rejected</span>
-            </div>
-            <div className={styles.scanPills}>
-              {Array.from({ length: 7 }).map((_, i) => (
-                <span className={styles.pillSkip} key={`s${i}`}>SKIP</span>
+            <div
+              className={styles.scanGrid}
+              role="img"
+              aria-label="Illustrative ten-chart session with seven SKIP, two WATCH, and one CLEAR"
+            >
+              {SCAN_STATES.map((state, index) => (
+                <span
+                  className={`${styles.scanTile} ${styles[state]}`}
+                  key={`${state}-${index}`}
+                  aria-hidden="true"
+                />
               ))}
             </div>
-            <p className={styles.scanGroupCaption}>Rejected before focus is spent.</p>
-          </div>
-
-          <div className={`${styles.scanGroup} ${styles.scanGroupWatch}`}>
-            <div className={styles.scanGroupHead}>
-              <b>WATCH &times; 2</b>
-              <span>Under review</span>
+            <div className={styles.scanResults}>
+              <div className={styles.counts} aria-label="Illustrative session counts">
+                <span className={styles.skip}>SKIP × 7</span>
+                <span className={styles.watch}>WATCH × 2</span>
+                <span className={styles.clear}>CLEAR × 1</span>
+              </div>
+              <div className={styles.zeroClear}>
+                <strong>ZERO CLEAR — VALID SESSION</strong>
+                <span>Illustrative alternate: SKIP × 8 / WATCH × 2 / CLEAR × 0</span>
+              </div>
             </div>
-            <div className={styles.scanPills}>
-              <span className={styles.pillWatch}>WATCH</span>
-              <span className={styles.pillWatch}>WATCH</span>
-            </div>
-            <p className={styles.scanGroupCaption}>Structure forming, missing piece attached.</p>
-          </div>
-
-          <div className={`${styles.scanGroup} ${styles.scanGroupClear}`}>
-            <div className={styles.scanGroupHead}>
-              <b>CLEAR &times; 1</b>
-              <span>Rare</span>
-            </div>
-            <div className={styles.scanPills}>
-              <span className={styles.pillClear}>CLEAR</span>
-            </div>
-            <p className={styles.scanGroupCaption}>Rare attention pass, not an instruction.</p>
-          </div>
-        </div>
-        <p className={styles.microNote}>
-          Illustrative chart-state examples only. Not trading recommendations.
-        </p>
-      </section>
-
-      {/* 4 — Noise vs triage: noise → compression → clarity.
-          Deliberately distinct from the hero (no queue, no beat, no verdict list). */}
-      <section className={`${styles.container} ${styles.section}`}>
-        <span className={styles.eyebrow}>Noise vs triage</span>
-        <h2 className={styles.h2}>Most tools add. The gate subtracts.</h2>
-        <p className={styles.lead}>
-          RangeClarity removes chart noise until only the attention decision remains.
-        </p>
-        <div className={styles.compareStage}>
-          {/* left — the noisy chart */}
-          <div className={styles.noisyPanel}>
-            <span className={styles.compareTitle}>The noisy chart</span>
-            <div className={styles.noisyChart} aria-hidden="true">
-              <svg viewBox="0 0 220 150" preserveAspectRatio="none" className={styles.noisySvg}>
-                {/* subtle grid */}
-                <g className={styles.nGrid}>
-                  <line x1="0" y1="28" x2="220" y2="28" />
-                  <line x1="0" y1="56" x2="220" y2="56" />
-                  <line x1="0" y1="84" x2="220" y2="84" />
-                  <line x1="44" y1="0" x2="44" y2="108" />
-                  <line x1="88" y1="0" x2="88" y2="108" />
-                  <line x1="132" y1="0" x2="132" y2="108" />
-                  <line x1="176" y1="0" x2="176" y2="108" />
-                </g>
-                {/* muted shaded zone with dashed range edges */}
-                <rect x="0" y="34" width="220" height="24" className={styles.nZone} />
-                <line x1="0" y1="34" x2="220" y2="34" className={styles.nLevel} />
-                <line x1="0" y1="58" x2="220" y2="58" className={styles.nLevel} />
-                {/* one main price path */}
-                <polyline
-                  points="0,74 20,66 36,78 54,58 72,68 92,48 110,60 128,44 148,54 166,40 188,50 220,42"
-                  className={styles.nMain}
-                />
-                {/* semi-transparent overlay lines */}
-                <polyline points="0,84 28,78 56,86 86,72 116,80 148,66 182,74 220,64" className={styles.nLineB} />
-                <polyline points="0,60 34,66 68,52 102,62 138,46 174,56 220,38" className={styles.nLineB} />
-                <polyline points="0,50 44,58 92,42 140,52 220,30" className={styles.nLineC} />
-                {/* oscillator strip */}
-                <line x1="0" y1="112" x2="220" y2="112" className={styles.nOscSep} />
-                <line x1="0" y1="131" x2="220" y2="131" className={styles.nOscMid} />
-                <polyline
-                  points="0,136 18,124 34,140 52,120 70,132 90,118 108,138 128,124 146,134 164,120 184,136 202,126 220,132"
-                  className={styles.nOsc}
-                />
-              </svg>
-              <span className={styles.nChip} style={{ left: "3%", top: "6%" }}>RSI</span>
-              <span className={styles.nChip} style={{ left: "27%", top: "12%", transform: "rotate(-2deg)" }}>MACD</span>
-              <span className={styles.nChip} style={{ left: "58%", top: "5%" }}>VWAP</span>
-              <span className={styles.nChip} style={{ left: "82%", top: "14%", transform: "rotate(2deg)" }}>Alert</span>
-              <span className={styles.nChip} style={{ left: "8%", top: "36%", transform: "rotate(1deg)" }}>Trendline</span>
-              <span className={styles.nChip} style={{ left: "46%", top: "30%" }}>Pattern?</span>
-              <span className={styles.nChip} style={{ left: "66%", top: "42%", transform: "rotate(-3deg)" }}>Volume Spike</span>
-              <span className={styles.nChip} style={{ left: "16%", top: "58%", transform: "rotate(-1deg)" }}>Breakout?</span>
-              <span className={styles.nChip} style={{ left: "52%", top: "62%" }}>Reversal?</span>
-              <span className={styles.nChip} style={{ left: "79%", top: "58%", transform: "rotate(2deg)" }}>Maybe</span>
-            </div>
-            <div className={styles.noisyAlerts} aria-hidden="true">
-              <span>&bull; alert: crossover detected (again)</span>
-              <span>&bull; alert: pattern maybe forming</span>
-            </div>
-            <p className={styles.metricRow} aria-label="12 overlays, 4 alerts, 0 decision">
-              <b>12</b> overlays <i>&middot;</i> <b>4</b> alerts <i>&middot;</i> <b>0</b> decision
-            </p>
-            <p className={styles.noisyCaption}>
-              More overlays. More alerts. More maybes.
-              <em>No reason attached.</em>
-            </p>
-          </div>
-
-          {/* middle — the filter core */}
-          <div className={styles.filterCore} aria-label="RangeClarity filter: structure, location, chase risk">
-            <span className={styles.filterTitle}>RangeClarity filter</span>
-            <svg viewBox="0 0 48 24" className={styles.filterConverge} aria-hidden="true">
-              <path d="M3 3 L24 22" />
-              <path d="M14 2 L24 22" />
-              <path d="M34 2 L24 22" />
-              <path d="M45 4 L24 22" />
-            </svg>
-            <span className={styles.filterLine} aria-hidden="true" />
-            <ul className={styles.filterChecks}>
-              <li>Structure</li>
-              <li>Location</li>
-              <li>Chase risk</li>
-            </ul>
-            <p className={styles.filterNote}>
-              <b>Structure first.</b>
-              Weak pieces cap the score.
-              <br />
-              Permission, not prediction.
-            </p>
-          </div>
-
-          {/* right — one attention output */}
-          <div className={styles.outputCard}>
-            <span className={styles.compareTitle}>One attention output</span>
-            <div className={styles.outRows}>
-              <div className={styles.outRow}><span>State</span><b className={styles.outWatch}>WATCH</b></div>
-              <div className={styles.outRow}><span>Missing Piece</span><b>Participation</b></div>
-              <div className={`${styles.outRow} ${styles.outRowWide}`}><span>Reason</span><b>Structure forming, not confirmed.</b></div>
-              <div className={styles.outRow}><span>Chase</span><b>Elevated</b></div>
-              <div className={styles.outRow}><span>Instruction</span><b>None</b></div>
-            </div>
-            <div className={styles.outStates} aria-hidden="true">
-              <span className={styles.stSkip}>SKIP</span>
-              <span className={styles.stWatch}>WATCH</span>
-              <span className={styles.stClear}>CLEAR</span>
-            </div>
-            <p className={`${styles.metricRow} ${styles.metricRowOut}`} aria-label="1 verdict, 1 reason, 0 commands">
-              <b>1</b> verdict <i>&middot;</i> <b>1</b> reason <i>&middot;</i> <b>0</b> commands
-            </p>
-            <p className={styles.outFoot}>Context, never commands.</p>
           </div>
         </div>
       </section>
 
-      {/* 5 — How it works */}
-      <section className={`${styles.container} ${styles.section}`} id="how">
-        <span className={styles.eyebrow}>How it works</span>
-        <h2 className={styles.h2}>Three steps. No noise.</h2>
-        <div className={styles.steps}>
-          <div className={styles.step}>
-            <span className={styles.stepNum}>01</span>
-            <h3>Open a TradingView chart</h3>
-            <p>
-              Add RangeClarity to any chart. It reads structure, phase, and participation in one
-              pass.
-            </p>
-          </div>
-          <div className={styles.step}>
-            <span className={styles.stepNum}>02</span>
-            <h3>Get the read</h3>
-            <p>
-              One Report Card: State, Missing Piece, Phase, and Chase. Nothing extra to interpret.
-            </p>
-          </div>
-          <div className={styles.step}>
-            <span className={styles.stepNum}>03</span>
-            <h3>Decide with context</h3>
-            <p>
-              You keep the decision. RangeClarity only tells you whether the chart has earned your
-              attention.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 6 — No-Signals Manifesto */}
-      <section className={`${styles.container} ${styles.section}`}>
-        <div className={styles.manifesto}>
-          <span className={styles.eyebrow}>The no-signals doctrine</span>
-          <ul className={styles.manifestoChips}>
-            <li>No signals</li>
-            <li>No targets</li>
-            <li>No predictions</li>
-          </ul>
-          <p className={styles.manifestoLine}>
-            RC Score is <em>permission</em>, not <s>prediction</s>.
-          </p>
-          <p className={styles.manifestoSub}>CLEAR is rare by design.</p>
-        </div>
-      </section>
-
-      {/* 6.5 — The Beta Access Pack: premium deliverable cards */}
-      <section className={`${styles.container} ${styles.section}`} id="materials">
-        <span className={styles.eyebrow}>The Beta Access Pack</span>
-        <h2 className={styles.h2}>What you receive after beta access.</h2>
-        <p className={styles.lead}>
-          Built to help you understand the attention filter — not to give signals, calls, or
-          trade ideas.
-        </p>
-        <div className={styles.artifactGrid}>
-          <div className={styles.artifact}>
-            <span className={styles.artifactKicker}>Standard</span>
-            <h3 className={styles.artifactTitle}>10-Chart Attention Journal</h3>
-            <p className={styles.artifactIntro}>
-              A simple practice sheet for reviewing charts through SKIP / WATCH / CLEAR before
-              taking them seriously.
-            </p>
-            <ul className={styles.packList}>
-              <li>Reject weak structure faster</li>
-              <li>Track what made a chart unclear</li>
-              <li>Build discipline around attention, not action</li>
-            </ul>
-          </div>
-
-          <div className={styles.artifact}>
-            <span className={styles.artifactKicker}>Extended</span>
-            <h3 className={styles.artifactTitle}>Sample Report Card Pack</h3>
-            <p className={styles.artifactIntro}>
-              Example RangeClarity readings that show why a chart was labeled SKIP, WATCH, or
-              CLEAR.
-            </p>
-            <ul className={styles.packList}>
-              <li>Missing Piece</li>
-              <li>Phase</li>
-              <li>Chase risk</li>
-              <li>Interpretation notes</li>
-            </ul>
-          </div>
-
-          <div className={styles.artifact}>
-            <span className={styles.artifactKicker}>Extended</span>
-            <h3 className={styles.artifactTitle}>Founder Calibration Notes</h3>
-            <p className={styles.artifactIntro}>
-              Short notes explaining how RangeClarity interprets clarity during beta.
-            </p>
-            <ul className={styles.packList}>
-              <li>What the product treats as noise</li>
-              <li>Why CLEAR stays rare</li>
-              <li>How the attention filter is being sharpened</li>
-            </ul>
-          </div>
-        </div>
-        <p className={styles.calloutBar}>
-          Product calibration only. No signals, market calls, entries, exits, targets, or
-          financial advice.
-        </p>
-      </section>
-
-      {/* 7 — Pricing + manual access strip */}
-      <section className={`${styles.container} ${styles.section}`} id="pricing">
-        <span className={styles.eyebrow}>Beta access</span>
-        <h2 className={styles.h2}>Priced plainly.</h2>
-        <div className={styles.priceGrid}>
-          <div className={styles.priceCard}>
-            <span className={styles.planName}>Free Preview</span>
-            <div className={styles.price}>
-              <span className={styles.priceAmount}>$0</span>
-              <span className={styles.priceCadence}>preview only</span>
+      {/* 3. Reasoned verdict and state boundaries */}
+      <section className={styles.section} aria-labelledby="report-title">
+        <div className={styles.container}>
+          <div className={styles.sectionHead}>
+            <div>
+              <p className={styles.eyebrow}>REPORT CARD</p>
+              <h2 className={styles.h2} id="report-title">
+                Not just a score. A verdict with a reason.
+              </h2>
             </div>
-            <p className={styles.priceBlurb}>A feel for the read. Not live chart access.</p>
-            <ul className={styles.featList}>
-              <li>Preview notes &amp; product updates</li>
-              <li>Limited sample Report Card previews</li>
-              <li>Beta availability updates</li>
-              <li className={styles.featOff}>No live TradingView access</li>
-              <li className={styles.featOff}>No Private Beta Desk access</li>
-            </ul>
-            <a className={`${styles.btn} ${styles.priceCta}`} href="/beta/free-access">
-              See Free Preview
-            </a>
-          </div>
-
-          <div className={`${styles.priceCard} ${styles.priceCardFeatured}`}>
-            <span className={styles.planName}>Standard Beta</span>
-            <div className={styles.price}>
-              <span className={styles.priceAmount}>$29.90</span>
-              <span className={styles.priceCadence}>beta</span>
-            </div>
-            <p className={styles.priceBlurb}>
-              A stricter first pass through your charts, activated manually.
+            <p className={styles.sectionLead}>
+              See the attention state, what is holding clarity back, and the current structural
+              context in one compact Report Card.
             </p>
-            <ul className={styles.featList}>
-              <li>TradingView beta access after review</li>
-              <li>Setup guide</li>
-              <li>10-Chart Attention Journal</li>
-              <li>SKIP / WATCH / CLEAR orientation</li>
-              <li className={styles.deskFeat}>
-                <span className={styles.deskIco}><DeskGlyph size={15} eyeColor="#8d87c9" /></span>
-                Private Beta Desk access after review
+          </div>
+          <div className={styles.reportLayout}>
+            <article className={styles.reportCard}>
+              <div className={styles.reportTop}>
+                <div>
+                  <span className={styles.proofLabel}>ATTENTION STATE</span>
+                  <strong>WATCH</strong>
+                </div>
+                <p>Current chart structure has not earned a CLEAR attention state.</p>
+              </div>
+              <div className={styles.reportReason}>
+                <span className={styles.proofLabel}>MISSING PIECE</span>
+                <h3>Participation unresolved</h3>
+                <p>
+                  Some clarity is present, while one named component remains unresolved. This is
+                  attention context, not preparation for action.
+                </p>
+              </div>
+              <dl className={styles.reportMetrics}>
+                <div>
+                  <dt>PHASE</dt>
+                  <dd>Neutral context</dd>
+                </div>
+                <div>
+                  <dt>CHASE CONTEXT</dt>
+                  <dd>Extended from balance</dd>
+                </div>
+                <div className={styles.instructionMetric}>
+                  <dt>INSTRUCTION</dt>
+                  <dd>None</dd>
+                </div>
+              </dl>
+            </article>
+
+            <div className={styles.stateBoundary}>
+              <div className={styles.boundaryIntro}>
+                <h3>Three attention states. No commands.</h3>
+                <p>
+                  Each state describes whether the current structure deserves more attention. None
+                  predicts what price does next.
+                </p>
+              </div>
+              <div className={styles.stateList}>
+                {STATES.map((state) => (
+                  <article className={`${styles.stateCard} ${state.tone}`} key={state.name}>
+                    <strong>{state.name}</strong>
+                    <p>{state.body}</p>
+                    <span>{state.boundary}</span>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className={styles.trustLines} aria-label="Product trust boundaries">
+            <p>RC Score is permission for closer review, not prediction or action.</p>
+            <p>CLEAR is rare by design. Some sessions produce none.</p>
+            <p>No signals. No targets. No predictions.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Current paid beta */}
+      <section className={`${styles.section} ${styles.sectionLifted}`} aria-labelledby="pack-title">
+        <div className={styles.container}>
+          <div className={styles.statusStrip}>
+            <span>Beta Access Pack · available now after manual review</span>
+            <strong>Standard is complete</strong>
+          </div>
+          <div className={styles.sectionHead}>
+            <div>
+              <h2 className={styles.h2} id="pack-title">
+                A working TradingView beta, packaged for your first 10-chart review.
+              </h2>
+            </div>
+            <p className={styles.sectionLead}>
+              Standard is the complete core beta. Extended adds calibration materials and deeper
+              service, never different product logic or a better outcome.
+            </p>
+          </div>
+          <div className={styles.packGrid}>
+            <article className={`${styles.packItem} ${styles.packAccess}`}>
+              <span>01</span>
+              <h3>TradingView Clarity Layer + setup guide</h3>
+            </article>
+            <article className={`${styles.packItem} ${styles.packJournal}`}>
+              <span>02</span>
+              <h3>10-Chart Attention Journal</h3>
+            </article>
+            <article className={`${styles.packItem} ${styles.packOrientation}`}>
+              <span>03</span>
+              <h3>State orientation</h3>
+            </article>
+            <article className={`${styles.packItem} ${styles.packDesk}`}>
+              <span>04</span>
+              <h3>Private Beta Desk after review</h3>
+            </article>
+            <aside className={styles.extendedDepth}>
+              <span>Extended depth</span>
+              <p>
+                Sample Report Card Pack, Founder Calibration Notes, priority beta feedback review,
+                deeper setup guidance, and earlier product iteration notes.
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Manual access and Private Beta Desk */}
+      <section className={styles.section} aria-labelledby="manual-title">
+        <div className={styles.container}>
+          <div className={styles.sectionHead}>
+            <div>
+              <p className={styles.eyebrow}>MANUAL ACCESS</p>
+              <h2 className={styles.h2} id="manual-title">
+                Manual TradingView access, typically within 24–48 hours.
+              </h2>
+            </div>
+            <p className={styles.sectionLead}>
+              After Lemon Squeezy checkout, payment confirmation, and review, RangeClarity grants
+              TradingView access by hand and delivers the paid materials.
+            </p>
+          </div>
+          <div className={styles.manualLayout}>
+            <ol className={styles.manualRail}>
+              {MANUAL_STEPS.map((step, index) => (
+                <li key={step.title}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.copy}</p>
+                </li>
+              ))}
+            </ol>
+            <aside className={styles.deskCard}>
+              <span className={styles.deskLabel}>PAID-ONLY · MANUALLY INVITED AFTER REVIEW</span>
+              <h3>Private Beta Desk</h3>
+              <p>
+                A Discord-backed onboarding, setup, product-feedback, and calibration space. It has
+                no public invite.
+              </p>
+              <strong>Access timing: typically within 24–48 hours during beta.</strong>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Access paths */}
+      <section className={`${styles.section} ${styles.sectionWarm}`} id="access" aria-labelledby="access-title">
+        <div className={styles.container}>
+          <div className={styles.sectionHead}>
+            <div>
+              <p className={styles.eyebrow}>ACCESS PATHS</p>
+              <h2 className={styles.h2} id="access-title">
+                Preview the framework—or use the beta on your own TradingView charts.
+              </h2>
+            </div>
+            <p className={styles.sectionLead}>
+              Paid checkout is hosted by Lemon Squeezy. TradingView access follows payment
+              confirmation and manual review.
+            </p>
+          </div>
+          <div className={styles.pricingGrid}>
+            <article className={styles.priceCard}>
+              <div className={styles.priceHead}>
+                <h3>Free Preview</h3>
+              </div>
+              <p className={styles.price}>$0</p>
+              <p className={styles.priceSummary}>
+                Preview notes, sample Report Cards, and product updates. Lead capture only.
+              </p>
+              <p className={styles.offerBoundary}>
+                No live TradingView access. No invite-only indicator access. No Private Beta Desk.
+                No checkout. No trial.
+              </p>
+              <Link className={`${styles.btn} ${styles.btnSecondary} ${styles.priceCta}`} href="/beta/free-access">
+                See Free Preview
+              </Link>
+            </article>
+
+            <article className={`${styles.priceCard} ${styles.standardCard}`}>
+              <div className={styles.priceHead}>
+                <h3>Standard Beta</h3>
+                <span>STANDARD IS COMPLETE</span>
+              </div>
+              <p className={styles.price}>$29.90</p>
+              <p className={styles.priceSummary}>The complete core paid beta.</p>
+              <ul className={styles.offerList}>
+                <li>TradingView beta access after payment confirmation and review</li>
+                <li>Setup guide</li>
+                <li>Beta Access Pack</li>
+                <li>10-Chart Attention Journal</li>
+                <li>State orientation</li>
+                <li>Private Beta Desk after review</li>
+              </ul>
+              <p className={styles.offerBoundary}>
+                Extended materials are not required for complete core beta use.
+              </p>
+              <Link className={`${styles.btn} ${styles.btnPrimary} ${styles.priceCta}`} href="/beta?plan=beta_29">
+                Get Beta Access
+              </Link>
+            </article>
+
+            <article className={`${styles.priceCard} ${styles.extendedCard}`}>
+              <div className={styles.priceHead}>
+                <h3>Extended Beta</h3>
+                <span>SERVICE + CALIBRATION DEPTH</span>
+              </div>
+              <p className={styles.price}>$49.90</p>
+              <p className={styles.priceSummary}>
+                Everything in Standard, plus deeper service and calibration materials.
+              </p>
+              <ul className={styles.offerList}>
+                <li>Sample Report Card Pack</li>
+                <li>Founder Calibration Notes</li>
+                <li>Priority beta feedback review</li>
+                <li>Deeper setup guidance</li>
+                <li>Earlier product iteration notes</li>
+              </ul>
+              <p className={styles.offerBoundary}>
+                No different product logic, market access, personalized market analysis, or outcome
+                advantage.
+              </p>
+              <Link className={`${styles.btn} ${styles.btnSecondary} ${styles.priceCta}`} href="/beta?plan=pro_beta_49">
+                Get Beta Access
+              </Link>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Current product and future direction */}
+      <section className={styles.section} aria-labelledby="roadmap-title">
+        <div className={styles.container}>
+          <div className={styles.sectionHead}>
+            <div>
+              <p className={styles.eyebrow}>CURRENT PRODUCT / FUTURE DIRECTION</p>
+              <h2 className={styles.h2} id="roadmap-title">
+                The TradingView layer is the first part of a broader attention workflow.
+              </h2>
+            </div>
+            <p className={styles.sectionLead}>
+              Only Milestone 1 is available in the current paid beta. Everything after it is a
+              concept, not a current entitlement.
+            </p>
+          </div>
+          <ol className={styles.roadmap}>
+            {ROADMAP.map((node, index) => (
+              <li className={node.current ? styles.currentNode : undefined} key={node.title}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <h3>{node.title}</h3>
+                <p>{node.status}</p>
               </li>
-            </ul>
-            <a
-              className={`${styles.btn} ${styles.btnPrimary} ${styles.priceCta}`}
-              href="/beta?plan=beta_29"
-            >
-              Get Beta Access
-            </a>
-          </div>
+            ))}
+          </ol>
+          <p className={styles.roadmapNote}>Concept scope and timing may change.</p>
+        </div>
+      </section>
 
-          <div className={styles.priceCard}>
-            <span className={styles.planName}>Extended Beta</span>
-            <div className={styles.price}>
-              <span className={styles.priceAmount}>$49.90</span>
-              <span className={styles.priceCadence}>beta</span>
+      {/* 8. Consolidated FAQ */}
+      <section className={`${styles.section} ${styles.sectionLifted}`} id="faq" aria-labelledby="faq-title">
+        <div className={styles.container}>
+          <div className={styles.sectionHead}>
+            <div>
+              <p className={styles.eyebrow}>FAQ</p>
+              <h2 className={styles.h2} id="faq-title">
+                Know the boundary before you enter.
+              </h2>
             </div>
-            <p className={styles.priceBlurb}>The product calibration layer around RangeClarity.</p>
-            <ul className={styles.featList}>
-              <li>Everything in Standard Beta</li>
-              <li>Sample Report Card Pack</li>
-              <li>Founder Calibration Notes</li>
-              <li className={styles.deskFeat}>
-                <span className={styles.deskIco}><DeskGlyph size={15} eyeColor="#8d87c9" /></span>
-                Private Beta Desk access + priority feedback review
-              </li>
-              <li>Deeper setup guidance</li>
-              <li>Earlier product iteration notes</li>
-            </ul>
-            <a className={`${styles.btn} ${styles.priceCta}`} href="/beta?plan=pro_beta_49">
-              Get Extended Beta
-            </a>
           </div>
-        </div>
-        <p className={styles.accessStrip}>
-          Checkout is hosted by Lemon Squeezy. TradingView access is granted manually after
-          payment confirmation and review. Free Preview does not include live chart access.
-        </p>
-      </section>
-
-      {/* 8 — FAQ */}
-      <section className={`${styles.container} ${styles.section}`} id="faq">
-        <span className={styles.eyebrow}>FAQ</span>
-        <h2 className={styles.h2}>Plain answers.</h2>
-        <div className={styles.faqList}>
-          {FAQS.map((f) => (
-            <details className={styles.faq} key={f.q}>
-              <summary>{f.q}</summary>
-              <p>{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      {/* 9 — Final CTA */}
-      <section className={`${styles.container} ${styles.section}`}>
-        <div className={styles.finalCta}>
-          <FoxSeal className={styles.finalSeal} size={40} />
-          <h2 className={styles.h2}>Spend attention like it&rsquo;s scarce.</h2>
-          <div className={styles.ctaRow}>
-            <a className={`${styles.btn} ${styles.btnPrimary}`} href="/beta?plan=beta_29">
-              Get Beta Access
-            </a>
-            <a className={styles.btn} href="/beta/free-access">
-              See Free Preview
-            </a>
-          </div>
-          <p className={styles.microNote}>
-            Checkout is hosted by Lemon Squeezy. TradingView access is granted manually after
-            payment confirmation and review.
-          </p>
-        </div>
-      </section>
-
-      {/* Connect — compact, secondary to the beta CTA */}
-      <section className={`${styles.container} ${styles.section}`}>
-        <span className={styles.eyebrow}>Connect</span>
-        <div className={styles.connectGrid}>
-          <a
-            className={styles.connectCard}
-            href={X_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span className={styles.connectIcon}><XGlyph /></span>
-            <span>
-              <span className={styles.connectTitle}>Follow the build on X</span>
-              <span className={styles.connectCopy}>
-                Product updates, release notes, and RangeClarity thinking.
-              </span>
-            </span>
-          </a>
-          <div className={styles.connectCard}>
-            <span className={styles.connectIcon}><DeskGlyph /></span>
-            <span>
-              <span className={styles.connectTitle}>Private Beta Desk</span>
-              <span className={styles.connectCopy}>
-                Paid beta members may receive access after payment confirmation and manual
-                review. Used for onboarding, setup help, product feedback, and calibration
-                examples.
-              </span>
-              <span className={styles.connectNote}>
-                Not a signal room. No market calls. No trade ideas.
-              </span>
-            </span>
+          <div className={styles.faqGrid}>
+            {FAQS.map((item) => (
+              <details className={styles.faq} key={item.question}>
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
 
-      <footer className={`${styles.container} ${styles.footer}`}>
-        <div className={styles.footerRow}>
-          <div>© {new Date().getFullYear()} RangeClarity · Simple chart. Complex engine.</div>
-          <div className={styles.footerLinks}>
-            <Link href="/beta/faq">FAQ</Link>
+      {/* 9. Final CTA and compact footer boundary */}
+      <section className={styles.finalSection} aria-labelledby="final-title">
+        <div className={styles.container}>
+          <div className={styles.finalCta}>
+            <p className={styles.eyebrow}>ONE MORE STRICT FIRST PASS</p>
+            <h2 className={styles.h2} id="final-title">
+              Give the next chart a stricter first pass.
+            </h2>
+            <p className={styles.finalLead}>
+              See one attention state and the reason attached—then keep the decision for yourself.
+            </p>
+            <div className={styles.ctaRow}>
+              <Link className={`${styles.btn} ${styles.btnPrimary}`} href="/beta?plan=beta_29">
+                Get Beta Access
+              </Link>
+              <Link className={`${styles.btn} ${styles.btnSecondary}`} href="/beta/free-access">
+                See Free Preview
+              </Link>
+            </div>
+            <p className={styles.accessNote}>{PAID_ACCESS_NOTE}</p>
+          </div>
+        </div>
+      </section>
+
+      <footer className={styles.footer}>
+        <div className={`${styles.container} ${styles.footerInner}`}>
+          <div className={styles.footerBrand}>
+            <FoxSeal size={24} />
+            <span>RangeClarity</span>
+          </div>
+          <p>Attention context only · Not financial advice</p>
+          <nav className={styles.footerLinks} aria-label="Legal navigation">
             <Link href="/beta/disclaimer">Disclaimer</Link>
             <Link href="/terms">Terms</Link>
             <Link href="/privacy">Privacy</Link>
-            <Link href="/beta/feedback">Feedback</Link>
-          </div>
+          </nav>
         </div>
-        <p className={styles.footNote}>
-          RangeClarity is an educational market-structure tool.
-          It does not provide financial, investment, or trading advice, and it makes no performance
-          promises. Markets carry risk; decisions and outcomes are your own. RangeClarity runs on
-          TradingView and is not affiliated with or endorsed by TradingView.
-        </p>
       </footer>
     </main>
   );

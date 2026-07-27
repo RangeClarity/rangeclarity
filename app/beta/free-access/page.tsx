@@ -18,7 +18,7 @@ function FoxSeal({ size = 22 }: { size?: number }) {
 export const metadata: Metadata = {
   title: "RangeClarity — Free Preview",
   description:
-    "Join the RangeClarity Free Preview: docs, sample Report Cards, and product updates. Preview only — no live TradingView access on the free tier.",
+    "Free Preview includes preview notes, limited sample Report Card previews, and product updates. Lead capture only — no live TradingView access, invite-only indicator access, checkout, trial, or Private Beta Desk.",
   robots: { index: false },
 };
 
@@ -43,12 +43,9 @@ export default function FreeAccessPage() {
             See the <span style={{ color: "var(--accent)" }}>Free Preview</span>
           </h2>
           <p className={styles.lead}>
-            Free Preview lets you inspect the RangeClarity language and sample materials before
-            joining the paid beta: preview notes, product updates, limited sample Report Card
-            previews, and beta availability updates. It is <b style={{ color: "var(--fg)" }}>not
-            live chart access</b> &mdash; no invite-only indicator access, no checkout, no trial,
-            and no manual TradingView grant on the free path. Live triage is part of the paid
-            beta.
+            Free Preview includes preview notes, limited sample Report Card previews, and product
+            updates. It is lead capture only: no live TradingView access, invite-only indicator
+            access, checkout, trial, or Private Beta Desk. It is not live chart access.
           </p>
           <div className={styles.formWrap}>
             <FreeAccessForm />

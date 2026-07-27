@@ -1,0 +1,13 @@
+אנחנו מתחילים ספרינט חדש: RangeClarity Visual Product Forge v1.
+
+המטרה: להפוך את ARCH-3 Attention Desk מ-functional proof למוצר ויזואלי ברמת סטודיו מוביל.
+
+השתמש בקבצי הספרינט המצורפים כמקור העבודה:
+1. פתח 00_NEW_CHAT_KICKOFF.md
+2. קרא 01_SPRINT_RUNBOOK.md
+3. התחל רק ב-Phase 0 דרך 02_TOOLING_AND_SKILLS_AUDIT.md
+4. אל תיגע ב-runtime לפני Founder Visual Freeze
+5. Codex, Claude Code ו-Framer עובדים במקביל רק בתיקיות בלעדיות
+6. AntiGravity מבקר כל round
+7. Impeccable הוא design skill הראשי; אל תשלב אותו עם Anthropic frontend-design באותה session
+8. אין staging, commit, push או deploy בלי אישור מדויק

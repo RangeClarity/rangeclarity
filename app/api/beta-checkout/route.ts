@@ -6,8 +6,9 @@ export const runtime = "nodejs";
 
 /**
  * Start a checkout through the active provider (default: manual). Free preview
- * stays lead-capture (unpaid); paid plans ($29/$49) move to payment_pending and
- * receive the manual payment-link placeholder. No live payment is processed.
+ * stays lead-capture (unpaid); paid plans ($29.90/$49.90) move to payment_pending
+ * and receive the hosted Lemon Squeezy checkout link. Payment completes on the
+ * hosted checkout; TradingView access is granted manually after confirmation.
  */
 export async function POST(request: Request) {
   let body: { signupId?: unknown };

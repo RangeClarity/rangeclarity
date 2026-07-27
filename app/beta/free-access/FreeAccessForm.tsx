@@ -57,9 +57,9 @@ export default function FreeAccessForm() {
           <div className={styles.tick}>&#10003;</div>
           <h3>You&rsquo;re on the Free Preview list</h3>
           <p>
-            We&rsquo;ll send docs, sample Report Cards, and product updates as the beta evolves.
-            The Free Preview doesn&rsquo;t include live TradingView access &mdash; when you&rsquo;re
-            ready to run RangeClarity on your own charts, the paid beta is the path.
+            We&rsquo;ll send preview notes, limited sample Report Card previews, and product updates
+            as the beta evolves. Free Preview is lead capture only: no live TradingView access,
+            invite-only indicator access, checkout, trial, or Private Beta Desk.
           </p>
           <div className={styles.submitRow}>
             <Link
@@ -156,8 +156,9 @@ export default function FreeAccessForm() {
           required
         />
         <span>
-          I understand the Free Preview is preview only &mdash; no live TradingView access &mdash;
-          and RangeClarity does not provide financial advice, buy/sell signals, predictions, or
+          I understand the Free Preview is lead capture only &mdash; no live TradingView access,
+          invite-only indicator access, checkout, trial, or Private Beta Desk &mdash; and
+          RangeClarity does not provide financial advice, buy/sell signals, predictions, or
           guaranteed results.
         </span>
       </label>

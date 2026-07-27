@@ -174,16 +174,23 @@ export async function POST(request: Request) {
       });
     }
 
-    // SUCCESS GATE (spec): success is impossible unless the lead is DURABLY captured —
-    // admin email delivered to Resend OR row written to Supabase. The ephemeral .data
-    // file and the user's confirmation email are best-effort and never gate success.
-    const readyForSuccess = adminEmail.sent || durableCapture.saved;
-    if (!readyForSuccess) {
-      console.error("[beta-signup] capture failed: neither admin email nor Supabase succeeded", {
+    // SUCCESS GATE (product policy): a beta signup succeeds once the lead has been
+    // SAVED. Capture is ranked by durability: Supabase row > admin email (Resend) >
+    // local .data store. The confirmation/admin emails are best-effort and must NOT
+    // block the user. We only fail the request if the lead could not be persisted
+    // ANYWHERE (true storage failure with no durable fallback).
+    const durableCaptured = adminEmail.sent || durableCapture.saved;
+    const captured = durableCaptured || storeResult.stored;
+
+    if (!captured) {
+      // Held nowhere: local store write failed AND no durable channel accepted it.
+      // This is the only genuine failure — surface a clean, non-sensitive error.
+      console.error("[beta-signup] capture failed: signup not persisted to any store", {
         signupId: signup.id,
         storageStatus: storeResult.status,
         storedLocally: storeResult.stored,
         durableCaptureSaved: durableCapture.saved,
+        adminEmailSent: adminEmail.sent,
         adminEmailSkipped: adminEmail.skipped,
         adminEmailError: adminEmail.error,
         userEmailSent: userEmail.sent,
@@ -194,16 +201,39 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: false,
-          status: "partial_capture",
-          error: "Something went wrong. Please try again, or contact support.",
+          status: "not_saved",
+          error: "We couldn't save your request right now. Please try again in a moment.",
         },
         { status: 500 },
       );
     }
 
+    const capturedBy = durableCapture.saved
+      ? "supabase"
+      : adminEmail.sent
+        ? "admin_email"
+        : "local_store";
+
+    if (!durableCaptured) {
+      // Saved only to the ephemeral local store. Fine for local dev, but on serverless
+      // this file is wiped between invocations — warn loudly so a durable channel
+      // (RESEND_API_KEY + EMAIL_FROM, or SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY) gets configured.
+      console.warn(
+        "[beta-signup] captured to ephemeral local store only; configure email or Supabase for durable capture",
+        {
+          signupId: signup.id,
+          environment: runtimeEnvironment(),
+          adminEmailSkipped: adminEmail.skipped,
+          adminEmailError: adminEmail.error,
+          durableCaptureSkipped: "skipped" in durableCapture ? durableCapture.skipped : undefined,
+        },
+      );
+    }
+
     console.log("[beta-signup] returning success", {
       signupId: signup.id,
-      capturedBy: durableCapture.saved ? "supabase" : "admin_email",
+      capturedBy,
+      durable: durableCaptured,
       userEmailSent: userEmail.sent,
     });
     return NextResponse.json({
@@ -211,7 +241,7 @@ export async function POST(request: Request) {
       status: storeResult.status,
       id: signup.id,
       plan: signup.selectedPlan,
-      capturedBy: durableCapture.saved ? "supabase" : "admin_email",
+      capturedBy,
     });
   } catch (err) {
     const code = err instanceof Error ? err.message : "error";

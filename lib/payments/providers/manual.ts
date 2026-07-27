@@ -2,10 +2,11 @@ import type { CheckoutRequest, CheckoutResult, PaymentProvider } from "../types"
 import { PLAN_CONFIG } from "../plans";
 
 /**
- * Manual provider — default for the first paid beta. No money moves through code.
- * Free plan => waitlist/lead capture (no invite-only access). Paid plans => record
- * payment_pending and hand back the manual payment-link placeholder; a founder then
- * confirms payment and grants TradingView access by hand (see /beta/admin).
+ * Manual provider — default for the paid beta. Payment itself completes on the
+ * hosted Lemon Squeezy checkout page (link from PLAN_CONFIG); this provider only
+ * records payment_pending and hands that link back. Free plan => waitlist/lead
+ * capture (no invite-only access). A founder then confirms payment and grants
+ * TradingView access by hand (see /beta/admin).
  */
 export const manualProvider: PaymentProvider = {
   id: "manual",
@@ -34,8 +35,9 @@ export const manualProvider: PaymentProvider = {
       paid: true,
       paymentLink: cfg.manualPaymentLink,
       message:
-        `Request received for ${cfg.label} (${cfg.price}). A founder will confirm ` +
-        "your payment and grant invite-only TradingView access — usually within 24 hours.",
+        `Request received for ${cfg.label} (${cfg.price}). Complete the secure checkout ` +
+        "hosted by Lemon Squeezy; after payment confirmation a founder grants invite-only " +
+        "TradingView access manually — usually within 24-48 hours.",
     };
   },
 };

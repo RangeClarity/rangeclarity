@@ -135,9 +135,10 @@ export default async function BetaAccessDesk({
               </div>
               <p className={styles.passBlurb}>A feel for the read. Not live chart access.</p>
               <ul className={styles.passList}>
-                <li>Preview notes &amp; product updates</li>
+                <li>Preview notes</li>
                 <li>Limited sample Report Card previews</li>
-                <li>Beta availability updates</li>
+                <li>Product updates</li>
+                <li>Lead capture only</li>
                 <li className={styles.passOff}>No live TradingView access</li>
                 <li className={styles.passOff}>No invite-only indicator access</li>
                 <li className={styles.passOff}>No Private Beta Desk access</li>
@@ -162,10 +163,11 @@ export default async function BetaAccessDesk({
                 deserve attention.
               </p>
               <ul className={styles.passList}>
-                <li>TradingView beta access after review</li>
+                <li>TradingView beta access after payment confirmation and review</li>
                 <li>Setup guide</li>
+                <li>Beta Access Pack</li>
                 <li>10-Chart Attention Journal</li>
-                <li>SKIP / WATCH / CLEAR orientation</li>
+                <li>SKIP / WATCH / CLEAR state orientation</li>
                 <li className={styles.passDesk}>
                   <span className={styles.passDeskIco}><DeskGlyph /></span>
                   Private Beta Desk access after review
@@ -222,10 +224,10 @@ export default async function BetaAccessDesk({
             activation deliberate and accountable.
           </p>
           <div className={styles.steps4}>
-            <div className={styles.step}><div className={styles.stepNum}>01</div><h3>Choose your access path</h3><p>Free Preview to look around; Standard or Extended for live triage.</p></div>
-            <div className={styles.step}><div className={styles.stepNum}>02</div><h3>Submit your details</h3><p>Register below &mdash; paid access is granted to your exact TradingView username.</p></div>
-            <div className={styles.step}><div className={styles.stepNum}>03</div><h3>Complete secure checkout</h3><p>Paid plans open the hosted Lemon Squeezy checkout right after registration. Free Preview skips it.</p></div>
-            <div className={styles.step}><div className={styles.stepNum}>04</div><h3>Manual review &amp; grant</h3><p>After payment confirmation, a founder reviews, grants access, and sends setup instructions.</p></div>
+            <div className={styles.step}><div className={styles.stepNum}>01</div><h3>Username + intake</h3><p>Submit your access request with the exact TradingView username and requested beta context.</p></div>
+            <div className={styles.step}><div className={styles.stepNum}>02</div><h3>Hosted checkout</h3><p>For a paid plan, complete payment through the existing Lemon Squeezy hosted checkout. Free Preview skips it.</p></div>
+            <div className={styles.step}><div className={styles.stepNum}>03</div><h3>Payment confirmation + review</h3><p>Payment is confirmed and the access request is reviewed.</p></div>
+            <div className={styles.step}><div className={styles.stepNum}>04</div><h3>Manual access + materials</h3><p>TradingView beta access is granted manually and the paid materials are delivered after review.</p></div>
           </div>
           <div className={styles.pay} style={{ marginTop: "1.6rem" }}>
             <div className={styles.payHead}>
@@ -233,16 +235,17 @@ export default async function BetaAccessDesk({
               <span className={`${styles.tag} ${styles.tagOk}`}>Manual review</span>
             </div>
             <p className={styles.payNote}>
-              Your order is reviewed and TradingView access is granted manually after payment
-              confirmation &mdash; typically 24&ndash;48 hours during beta.{" "}
+              TradingView access is granted manually after payment confirmation and review,
+              typically within 24&ndash;48 hours during beta.{" "}
               <b style={{ color: "var(--fg)" }}>Access is not instant or automatic.</b>
             </p>
             <ul className={styles.ul}>
-              <li className={styles.payNote}>1. Payment confirmation from Lemon Squeezy.</li>
-              <li className={styles.payNote}>2. Access instructions by email.</li>
-              <li className={styles.payNote}>3. Setup guidance for your TradingView username.</li>
-              <li className={styles.payNote}>4. Your beta materials &mdash; setup guide + 10-Chart Attention Journal (Standard); plus Report Card Pack, Calibration Notes, and iteration notes (Extended).</li>
-              <li className={styles.payNote}>5. Manual TradingView grant after review.</li>
+              <li className={styles.payNote}>1. Payment confirmation and access review.</li>
+              <li className={styles.payNote}>2. Manual TradingView grant to your exact username.</li>
+              <li className={styles.payNote}>3. Access and setup instructions by email.</li>
+              <li className={styles.payNote}>4. Standard materials &mdash; setup guide, Beta Access Pack, 10-Chart Attention Journal, and state orientation.</li>
+              <li className={styles.payNote}>5. Private Beta Desk access after review.</li>
+              <li className={styles.payNote}>6. Extended adds the Sample Report Card Pack, Founder Calibration Notes, priority beta feedback review, deeper setup guidance, and earlier product iteration notes.</li>
             </ul>
           </div>
           <div className={styles.pay} style={{ marginTop: "1rem" }}>
@@ -251,9 +254,10 @@ export default async function BetaAccessDesk({
               <span className={`${styles.tag} ${styles.tagOk}`}>Paid beta</span>
             </div>
             <p className={styles.payNote}>
-              Paid beta members may receive access to the private RangeClarity Beta Desk after
-              payment confirmation and manual review. Used for onboarding, setup help, product
-              feedback, and calibration examples.
+              Paid beta members receive access to the private RangeClarity Beta Desk after payment
+              confirmation and manual review. Invitations are issued manually. It is used for
+              onboarding, setup help, product feedback, and calibration examples. It has no public
+              invite.
             </p>
             <p className={styles.payNote} style={{ fontFamily: "var(--mono)", fontSize: "0.68rem", letterSpacing: "0.1em", textTransform: "uppercase" }}>
               Not a signal room &middot; No market calls &middot; No trade ideas &middot; No charts to follow
@@ -285,13 +289,14 @@ export default async function BetaAccessDesk({
                 after you register. Payment confirmation is reviewed by a founder.
               </p>
               <p className={styles.payNote}>
-                TradingView access is granted manually after review &mdash; you&rsquo;ll receive
-                setup and access instructions (usually within 24&ndash;48 hours). The Free Preview
-                skips checkout entirely and does not include live chart access.
+                TradingView access is granted manually after payment confirmation and review,
+                typically within 24&ndash;48 hours during beta. You&rsquo;ll receive setup and access
+                instructions by email. The Free Preview skips checkout entirely and does not
+                include live chart access.
               </p>
               <p className={styles.payNote} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                <FoxSeal size={18} className={styles.sealGlyph} /> Reviewed by hand. Slower on
-                purpose.
+                <FoxSeal size={18} className={styles.sealGlyph} /> Reviewed by hand. Typical access
+                timing is 24&ndash;48 hours during beta.
               </p>
             </div>
           </div>
@@ -328,15 +333,15 @@ export default async function BetaAccessDesk({
           <h2 className={styles.h2}>Plain <span style={{ color: "var(--accent)" }}>answers</span></h2>
           <div className={styles.faqList}>
             <details className={styles.faq}><summary>Do I get instant access?</summary>
-              <p>No. Paid TradingView access is granted manually after Lemon Squeezy payment confirmation and review &mdash; usually within 24&ndash;48 hours during beta. Manual review is intentional: it keeps activation deliberate and accountable.</p></details>
+              <p>No. Paid TradingView access is granted manually after Lemon Squeezy payment confirmation and review, typically within 24&ndash;48 hours during beta. Manual review is intentional: it keeps activation deliberate and accountable.</p></details>
             <details className={styles.faq}><summary>Does the Free Preview include the indicator?</summary>
-              <p>No. Free Preview is preview notes, sample Report Card walkthroughs, and product updates only. It includes no live TradingView access and no invite-only indicator access, and there is no checkout on the free path.</p></details>
+              <p>No. Free Preview includes preview notes, limited sample Report Card previews, and product updates. It is lead capture only: no live TradingView access, invite-only indicator access, checkout, trial, or Private Beta Desk.</p></details>
             <details className={styles.faq}><summary>What happens after payment?</summary>
-              <p>In order: your registration is received, you complete the hosted Lemon Squeezy checkout, the payment is confirmed, a founder reviews and grants invite-only access to your exact TradingView username, and your setup instructions arrive by email.</p></details>
+              <p>In order: you submit your TradingView username and intake, complete the hosted Lemon Squeezy checkout, payment is confirmed and the request is reviewed, then TradingView access is granted manually and the paid materials are delivered.</p></details>
             <details className={styles.faq}><summary>Why manual access?</summary>
               <p>Because false confidence is the enemy. During beta, a real person reviews every activation &mdash; it keeps setup quality high, keeps the access list honest, and keeps the feedback loop tight.</p></details>
             <details className={styles.faq}><summary>What is the difference between Standard and Extended?</summary>
-              <p>Standard Beta ($29.90) is core beta access: the invite-only TradingView indicator after review, the setup guide, the 10-Chart Attention Journal, and SKIP / WATCH / CLEAR orientation. Extended Beta ($49.90) adds the product calibration layer: the Sample Report Card Pack, Founder Calibration Notes, priority beta feedback review, deeper setup guidance, and earlier product iteration notes. Same tool &mdash; the difference is calibration depth, not any market edge.</p></details>
+              <p>Standard Beta ($29.90) is the complete core beta: TradingView beta access after payment confirmation and review, the setup guide, Beta Access Pack, 10-Chart Attention Journal, state orientation, and Private Beta Desk after review. Extended Beta ($49.90) includes everything in Standard plus the Sample Report Card Pack, Founder Calibration Notes, priority beta feedback review, deeper setup guidance, and earlier product iteration notes. The product logic is the same; the difference is service and calibration depth, not a market edge or outcome advantage.</p></details>
             <details className={styles.faq}><summary>What are Founder Calibration Notes?</summary>
               <p>Founder Calibration Notes explain how RangeClarity interprets chart clarity during beta: how SKIP, WATCH, and CLEAR are read, what the product treats as noise, and how the attention filter is being sharpened. These are product calibration notes, not market commentary, trade ideas, charts to follow, or trading advice.</p></details>
             <details className={styles.faq}><summary>Does RangeClarity give signals?</summary>

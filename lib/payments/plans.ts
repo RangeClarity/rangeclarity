@@ -32,7 +32,7 @@ export const PLAN_CONFIG: Record<SelectedPlan, PlanConfig> = {
   },
   beta_29: {
     id: "beta_29",
-    label: "Beta Access — Standard",
+    label: "Standard Beta",
     price: "$29.90",
     paid: true,
     manualPaymentLink: STANDARD_CHECKOUT_LINK,
@@ -41,7 +41,7 @@ export const PLAN_CONFIG: Record<SelectedPlan, PlanConfig> = {
   },
   pro_beta_49: {
     id: "pro_beta_49",
-    label: "Extended Access",
+    label: "Extended Beta",
     price: "$49.90",
     paid: true,
     manualPaymentLink: EXTENDED_CHECKOUT_LINK,

@@ -17,17 +17,18 @@ const USER_TYPES: { value: string; label: string }[] = [
 ];
 
 const FREE_SUCCESS_MESSAGE =
-  "You're on the Free Preview list. We'll send preview notes and product updates as the beta " +
-  "evolves. The Free Preview doesn't include live TradingView access or the invite-only " +
-  "indicator — when you're ready for live chart triage, the paid beta is the path.";
+  "You're on the Free Preview list. We'll send preview notes, limited sample Report Card " +
+  "previews, and product updates as the beta evolves. Free Preview is lead capture only: no " +
+  "live TradingView access, invite-only indicator access, checkout, trial, or Private Beta Desk.";
 const PAID_SUCCESS_MESSAGE =
   "Request received. Next: complete the secure checkout below — it's hosted by Lemon Squeezy. " +
-  "After payment confirmation, we review your TradingView username and grant invite-only access " +
-  "manually (usually within 24-48 hours), then send your setup instructions.";
+  "After payment confirmation and review, TradingView access is granted manually, typically " +
+  "within 24–48 hours during beta, and your paid materials and setup instructions follow.";
 const PAID_LINK_PENDING_MESSAGE =
   "Request received. We couldn't open the secure checkout automatically, so a founder will email " +
-  "your Lemon Squeezy checkout link. After payment confirmation, TradingView access is granted " +
-  "manually and your setup instructions follow.";
+  "your Lemon Squeezy checkout link. After payment confirmation and manual review, TradingView " +
+  "access is granted by hand, typically within 24–48 hours during beta, and your paid materials " +
+  "and setup instructions follow.";
 
 export default function BetaSignupForm({
   initialPlan,
@@ -133,7 +134,8 @@ export default function BetaSignupForm({
                   </a>
                   <p className={styles.consent} style={{ marginTop: "0.6rem", textAlign: "center" }}>
                     Checkout is hosted by Lemon Squeezy. TradingView access is granted manually
-                    after payment confirmation.
+                    after payment confirmation and review, typically within 24&ndash;48 hours during
+                    beta.
                   </p>
                 </>
               ) : (

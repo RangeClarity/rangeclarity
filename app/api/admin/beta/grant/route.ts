@@ -11,24 +11,34 @@ export const runtime = "nodejs";
 
 // Gate the manual access-grant action. ADMIN_ACCESS_TOKEN is the documented var;
 // falls back to ADMIN_TOKEN (the existing console) so one token works everywhere.
-function adminToken(): string {
-  return (
-    process.env.ADMIN_ACCESS_TOKEN ??
-    process.env.ADMIN_TOKEN ??
-    "rc-beta-admin-dev"
+// No hardcoded default: if neither env var is set (including local dev), the
+// route fails closed with 503 and never authorizes anyone.
+function adminToken(): string | null {
+  const token = process.env.ADMIN_ACCESS_TOKEN ?? process.env.ADMIN_TOKEN;
+  return token && token.trim() !== "" ? token : null;
+}
+
+function misconfigured() {
+  // Fail closed; do not reveal configuration details beyond the env var names.
+  return NextResponse.json(
+    { ok: false, error: "Admin grant route is not configured (ADMIN_ACCESS_TOKEN / ADMIN_TOKEN missing)." },
+    { status: 503 },
   );
 }
 
-function authed(request: Request): boolean {
-  const token = adminToken();
+function authed(request: Request, token: string): boolean {
   const url = new URL(request.url);
   const provided =
     request.headers.get("x-admin-token") ?? url.searchParams.get("token") ?? "";
-  return Boolean(token) && provided === token;
+  return provided === token;
 }
 
 export async function GET(request: Request) {
-  if (!authed(request)) {
+  const token = adminToken();
+  if (!token) {
+    return misconfigured();
+  }
+  if (!authed(request, token)) {
     return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
   }
   try {
@@ -44,7 +54,11 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!authed(request)) {
+  const token = adminToken();
+  if (!token) {
+    return misconfigured();
+  }
+  if (!authed(request, token)) {
     return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
   }
 

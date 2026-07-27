@@ -1,0 +1,770 @@
+//@version=6
+// =============================================================================
+// RangeClarity RC-1 BETA - Quiet Chart Triage
+// -----------------------------------------------------------------------------
+// Beta for the RC-1 "Quiet Chart Triage" indicator. It answers ONE question:
+// "Does this chart deserve attention?"  ->  SKIP / WATCH / CLEAR.
+// It does NOT answer "should I buy or sell". No arrows, no targets, no
+// prediction, no profit/win-rate claims. Descriptive context only.
+//
+// SCORING MODEL: NEGATIVE-FIRST LENS-CAP.
+//   Each lens (Trend, Regime, Location/Extension, Momentum/Conflict) returns a
+//   CEILING (0-100). The final score is the MINIMUM of those ceilings - the
+//   weakest lens sets the score. There is NO additive confluence; agreement
+//   never inflates the score. CLEAR is therefore rare by construction.
+//
+// ADVERSARIAL HARDENING (RC-1 sprint decisions, reconstructed):
+//   - slope-gated DMI fallback: a high-ADX volatility burst with erratic slope
+//     is NOT treated as trend/expansion (prevents false CLEAR).
+//   - Expansion-needs-structure: Expansion without directional structure caps
+//     at 55 (WATCH at best, never CLEAR).
+//   - Breakout attempt capped to WATCH (ceiling 60).
+//   - No regime-aware trend fallback unless EMA slope / structure confirms it.
+//
+// PROVENANCE: structural reads (regime / structure / S-R / momentum
+//   MEASUREMENT) are re-implemented from pine/rangeclarity_ultimate_core.pine.
+//   The SCORING and DECISION layers are NEW (lens-cap), replacing ultimate_core's
+//   additive weighted-confidence + verdict model. Production files
+//   (RangeClarity_Core.pine, pine/rangeclarity_ultimate_core.pine) are untouched.
+//
+// SCOPE: ENGINE + PRODUCT LAYER v1. The lens-cap engine is UNCHANGED; this pass
+//   adds the product experience only: moving-average structure, swing structure
+//   (HH/HL/LH/LL), an on-chart Clarity Mark, a mode-aware compact dashboard
+//   (Essential / Pro / Debug), and earned-only zones. No scoring was rewritten.
+//
+// NOT financial advice.
+// =============================================================================
+
+indicator("RangeClarity RC-1 Beta - Quiet Chart Triage", shorttitle="RangeClarity Beta",
+     overlay=true, max_boxes_count=20, max_lines_count=20, max_labels_count=20)
+
+// =============================================================================
+// 1. INPUTS
+// =============================================================================
+// NOTE: every input below sets display=display.none so the TradingView status
+// line stays clean (just the indicator name). Inputs remain fully editable in
+// the Settings dialog; this changes presentation only, never logic.
+gB = "RangeClarity - Basics"
+sensitivity = input.int(10, "Sensitivity (structure lookback)", minval=3, maxval=30, group=gB, display=display.none,
+     tooltip="Higher = fewer, larger, cleaner swings. Lower = more, smaller swings.")
+zoneStrict  = input.float(0.6, "Zone width (x ATR)", minval=0.2, maxval=2.0, step=0.1, group=gB, display=display.none,
+     tooltip="Thickness of support/resistance zones, in ATR multiples.")
+showZones   = input.bool(true, "Allow earned zones (Pro/Debug only)", group=gB, display=display.none,
+     tooltip="Zones never show on SKIP. They appear only when earned: Pro/Debug mode + CLEAR or strong WATCH + meaningful zone quality.")
+showRange   = input.bool(false, "Show range bounds (Debug only)", group=gB, display=display.none)
+useMomentum = input.bool(true, "Use momentum lens", group=gB, display=display.none)
+theme       = input.string("Dark", "Theme", options=["Dark","Light"], group=gB, display=display.none)
+dashPos     = input.string("Top Right", "Dashboard position",
+     options=["Top Right","Top Left","Bottom Right","Bottom Left","Middle Right"], group=gB, display=display.none)
+
+// --- Product display ---
+gD = "Display"
+displayMode = input.string("Essential", "Display mode", options=["Essential","Pro","Debug"], group=gD, display=display.none,
+     tooltip="Essential = clarity only. Pro = + MA & swing structure. Debug = + lens internals.")
+showClarityMark = input.bool(true, "Show on-chart Clarity Mark", group=gD, display=display.none)
+showStateStrip  = input.bool(true, "Show State History Strip", group=gD, display=display.none,
+     tooltip="A bottom strip that emphasises state CHANGES (SKIP->WATCH->CLEAR). Chart-attached: it scrolls with the bars.")
+
+// --- Moving-average structure (context, NOT signals) ---
+gM = "Moving-Average Structure"
+showMA     = input.bool(true, "Show MA structure", group=gM, display=display.none)
+maFastLen  = input.int(21,  "Fast EMA", minval=2,  group=gM, display=display.none)
+maMidLen   = input.int(55,  "Mid EMA",  minval=3,  group=gM, display=display.none)
+maSlowLen  = input.int(200, "Slow EMA", minval=10, group=gM, display=display.none)
+maCompMult = input.float(0.8, "Compression width (x ATR)", minval=0.2, maxval=3.0, step=0.1, group=gM, display=display.none,
+     tooltip="If the three EMAs sit within this ATR distance, MA structure reads Compression.")
+
+// --- Swing structure ---
+gS = "Swing Structure"
+showStructure = input.bool(true, "Show swing labels (Pro/Debug)", group=gS, display=display.none)
+showSpine     = input.bool(false, "Show swing spine (Pro)", group=gS, display=display.none,
+     tooltip="Optional faint line through recent swings. Hidden in Essential; on by default in Debug; in Pro only when this is enabled.")
+maxSwing = input.int(5, "Max swing labels kept", minval=2, maxval=10, group=gS, display=display.none)
+
+gA = "Advanced (strong defaults - change only if you know why)"
+atrLen    = input.int(14,  "ATR length", minval=5, group=gA, display=display.none)
+atrPctWin = input.int(100, "ATR/volume percentile window", minval=30, group=gA, display=display.none)
+compWin   = input.int(20,  "Compression lookback", minval=8, group=gA, display=display.none)
+adxLen    = input.int(14,  "ADX / DMI length", minval=5, group=gA, display=display.none)
+rsiLen    = input.int(14,  "RSI length", minval=5, group=gA, display=display.none)
+emaLen    = input.int(20,  "EMA (slope) length", minval=5, group=gA, display=display.none)
+maxPivots = input.int(8,   "Pivots remembered per side", minval=3, maxval=20, group=gA, display=display.none)
+strongFrac= input.float(0.5,"Strong-close fraction of bar", minval=0.0, maxval=1.0, step=0.1, group=gA, display=display.none,
+     tooltip="A breakout only counts if price closes at least this fraction of the bar's range beyond the level.")
+
+gE = "RC-1 Lens-Cap Engine"
+clearMin  = input.int(78, "CLEAR threshold (min score)", minval=65, maxval=95, group=gE, display=display.none,
+     tooltip="Score must reach this AND pass vetoes to be CLEAR. Keep high - CLEAR is meant to be rare.")
+watchMin  = input.int(55, "WATCH threshold (min score)", minval=40, maxval=70, group=gE, display=display.none)
+slopeMin  = input.float(0.5, "Slope-gate (min |EMA slope| in ATR)", minval=0.1, maxval=2.0, step=0.1, group=gE, display=display.none,
+     tooltip="EMA slope must exceed this to confirm a trend/expansion. Gates the DMI fallback so a volatility burst is not read as a trend.")
+
+// =============================================================================
+// 2. UTILITY FUNCTIONS
+// =============================================================================
+clamp(x, lo, hi) => math.max(lo, math.min(hi, x))
+
+nearestAboveIdx(arr, price) =>
+    int bi = -1
+    float best = na
+    if array.size(arr) > 0
+        for i = 0 to array.size(arr) - 1
+            v = array.get(arr, i)
+            if v > price and (na(best) or v < best)
+                best := v
+                bi := i
+    bi
+
+nearestBelowIdx(arr, price) =>
+    int bi = -1
+    float best = na
+    if array.size(arr) > 0
+        for i = 0 to array.size(arr) - 1
+            v = array.get(arr, i)
+            if v < price and (na(best) or v > best)
+                best := v
+                bi := i
+    bi
+
+touchesNear(arr, level, tol) =>
+    int c = 0
+    if array.size(arr) > 0 and not na(level)
+        for i = 0 to array.size(arr) - 1
+            if math.abs(array.get(arr, i) - level) <= tol
+                c += 1
+    c
+
+buildMeter(pct) =>
+    filled = math.max(0, math.min(10, math.round(pct / 10)))
+    string m = "["
+    for i = 1 to 10
+        m := m + (i <= filled ? "#" : "-")
+    m + "]"
+
+// =============================================================================
+// 3. SHARED MEASUREMENTS  (reads only - inputs to the lenses)
+// =============================================================================
+atr      = ta.atr(atrLen)
+atrPct   = ta.percentrank(atr, atrPctWin)
+volPct   = ta.percentrank(volume, atrPctWin)
+[diPlus, diMinus, adxVal] = ta.dmi(adxLen, adxLen)
+rsi      = ta.rsi(close, rsiLen)
+ema      = ta.ema(close, emaLen)
+emaSlope = (ema - ema[5]) / (atr == 0 ? syminfo.mintick : atr)
+
+// =============================================================================
+// 4. REGIME READ  (ATR percentile + percentile range-tightness + ADX)
+// =============================================================================
+rangePctile  = ta.percentrank(high - low, compWin)          // 100 = widest in window
+compScore    = clamp(0.6 * (100 - rangePctile) + 0.4 * (100 - atrPct), 0, 100)
+compression  = atrPct < 25 or compScore > 70
+expansion    = atrPct > 75
+shock        = atrPct > 92
+trending     = adxVal >= 22
+ranging      = adxVal < 18
+
+string regime = "Chop"
+if compression and not trending
+    regime := "Compression"
+else if expansion and trending
+    regime := "Expansion"
+else if trending
+    regime := "Trend"
+else if ranging
+    regime := "Range"
+else
+    regime := "Chop"
+
+// =============================================================================
+// 5. STRUCTURE READ  (confirmed pivots -> bias, strong-close break, failed break)
+// =============================================================================
+ph = ta.pivothigh(high, sensitivity, sensitivity)
+pl = ta.pivotlow(low,  sensitivity, sensitivity)
+
+var array<float> phArr = array.new_float()
+var array<int>   phBar = array.new_int()
+var array<float> phVol = array.new_float()
+var array<float> plArr = array.new_float()
+var array<int>   plBar = array.new_int()
+var array<float> plVol = array.new_float()
+var float lastPH = na
+var float prevPH = na
+var float lastPL = na
+var float prevPL = na
+
+if not na(ph)
+    prevPH := lastPH
+    lastPH := ph
+    array.push(phArr, ph)
+    array.push(phBar, bar_index - sensitivity)
+    array.push(phVol, volPct[sensitivity])
+    if array.size(phArr) > maxPivots
+        array.shift(phArr)
+        array.shift(phBar)
+        array.shift(phVol)
+if not na(pl)
+    prevPL := lastPL
+    lastPL := pl
+    array.push(plArr, pl)
+    array.push(plBar, bar_index - sensitivity)
+    array.push(plVol, volPct[sensitivity])
+    if array.size(plArr) > maxPivots
+        array.shift(plArr)
+        array.shift(plBar)
+        array.shift(plVol)
+
+hh = not na(lastPH) and not na(prevPH) and lastPH > prevPH
+lh = not na(lastPH) and not na(prevPH) and lastPH < prevPH
+hl = not na(lastPL) and not na(prevPL) and lastPL > prevPL
+ll = not na(lastPL) and not na(prevPL) and lastPL < prevPL
+
+barRange   = math.max(high - low, syminfo.mintick)
+bosUp   = not na(lastPH) and close > lastPH and (close - lastPH) >= strongFrac * barRange
+bosDown = not na(lastPL) and close < lastPL and (lastPL - close) >= strongFrac * barRange
+failUp   = not na(lastPH) and close < lastPH and high[1] > lastPH
+failDown = not na(lastPL) and close > lastPL and low[1]  < lastPL
+
+string bias = hh and hl ? "Up" : lh and ll ? "Down" : "Neutral"
+
+string structure = "Neutral"
+if failUp or failDown
+    structure := "Failed breakout"
+else if bosUp or bosDown
+    structure := "Breakout attempt"
+else if bias == "Up"
+    structure := "Bullish"
+else if bias == "Down"
+    structure := "Bearish"
+else if not na(lastPH) and not na(lastPL) and not hh and not ll
+    structure := "Range-bound"
+else
+    structure := "Neutral"
+
+// =============================================================================
+// 6. SUPPORT / RESISTANCE READ  (touch-count + age-decay + volume-percentile)
+// =============================================================================
+zoneTol = atr * zoneStrict
+resIdx  = nearestAboveIdx(phArr, close)
+supIdx  = nearestBelowIdx(plArr, close)
+resLevel = resIdx >= 0 ? array.get(phArr, resIdx) : na
+supLevel = supIdx >= 0 ? array.get(plArr, supIdx) : na
+
+zoneStrength(arr, barArr, volArr, idx, level) =>
+    float s = na
+    if idx >= 0
+        t = touchesNear(arr, level, zoneTol)
+        base = math.min(t * 18, 60)
+        age = bar_index - array.get(barArr, idx)
+        ageAdj = age < 3 ? -10 : age <= 300 ? 15 : age <= 600 ? 5 : -10
+        vp = array.get(volArr, idx)
+        volAdj = vp > 80 ? 15 : vp > 60 ? 8 : 0
+        s := clamp(base + ageAdj + volAdj, 0, 100)
+    s
+
+resStrength = zoneStrength(phArr, phBar, phVol, resIdx, resLevel)
+supStrength = zoneStrength(plArr, plBar, plVol, supIdx, supLevel)
+
+rangeFallbackHi = ta.highest(high, math.min(atrPctWin, 50))
+rangeFallbackLo = ta.lowest(low,  math.min(atrPctWin, 50))
+rangeHi = na(resLevel) ? rangeFallbackHi : resLevel
+rangeLo = na(supLevel) ? rangeFallbackLo : supLevel
+rangePos = (not na(rangeHi) and not na(rangeLo) and rangeHi > rangeLo) ?
+     clamp((close - rangeLo) / (rangeHi - rangeLo) * 100.0, 0, 100) : 50.0
+
+string rangeZone = rangePos >= 66 ? "Upper" : rangePos <= 34 ? "Lower" : "Mid"
+nearRes  = rangePos >= 75
+nearSup  = rangePos <= 25
+midRange = rangePos > 40 and rangePos < 60
+nearBoundary = nearRes or nearSup
+
+string actSide = nearRes ? "Resistance" : nearSup ? "Support" : (nz(resStrength) >= nz(supStrength) ? "Resistance" : "Support")
+actStrength = nearRes ? nz(resStrength) : nearSup ? nz(supStrength) : math.max(nz(resStrength), nz(supStrength))
+
+// =============================================================================
+// 7. MOMENTUM READ  (confirm-only)
+// =============================================================================
+slopeNorm = clamp(emaSlope, -3, 3)
+momScore  = clamp(50 + (rsi - 50) * 0.6 + slopeNorm * 12 + (adxVal - 20) * 0.5, 0, 100)
+momRising = momScore > momScore[3]
+extended  = rsi > 72 or rsi < 28
+
+string momentum = "Neutral"
+if extended
+    momentum := "Extended"
+else if momScore >= 65 and adxVal >= 22
+    momentum := "Strong"
+else if momScore >= 52 and momRising
+    momentum := "Improving"
+else if momScore < 50 and not momRising
+    momentum := "Fading"
+else if adxVal < 18 and math.abs(rsi - 50) < 8
+    momentum := "Weak"
+else
+    momentum := "Neutral"
+
+string momoDir = (rsi > 52 and slopeNorm > 0) ? "Up" : (rsi < 48 and slopeNorm < 0) ? "Down" : "Flat"
+
+// =============================================================================
+// 7.5 MOVING-AVERAGE STRUCTURE  (context layer - not scored, not a signal)
+// =============================================================================
+maFast = ta.ema(close, maFastLen)
+maMid  = ta.ema(close, maMidLen)
+maSlow = ta.ema(close, maSlowLen)
+maHi   = math.max(maFast, math.max(maMid, maSlow))
+maLo   = math.min(maFast, math.min(maMid, maSlow))
+maSpread     = maHi - maLo
+maCompressed = maSpread < atr * maCompMult
+bullStack    = maFast > maMid and maMid > maSlow
+bearStack    = maFast < maMid and maMid < maSlow
+maFastSlope  = (maFast - maFast[3]) / (atr == 0 ? syminfo.mintick : atr)
+maFlat       = math.abs(maFastSlope) < 0.10 and not bullStack and not bearStack
+string maStack = maCompressed ? "Compression" : bullStack ? "Bull Stack" : bearStack ? "Bear Stack" : maFlat ? "Flat" : "Mixed"
+
+// =============================================================================
+// 8. RC-1 LENS-CAP ENGINE  (negative-first: score = MIN of lens ceilings)
+//    No additive confluence. The weakest lens sets the score. CLEAR is rare.
+// =============================================================================
+
+// --- slope gate (drives the DMI fallback) ------------------------------------
+// A real trend/expansion needs a directional EMA slope. A volatility burst can
+// spike ADX while slope stays flat/erratic -> slopeConfirms stays false.
+bool slopeUp   = slopeNorm >=  slopeMin
+bool slopeDown = slopeNorm <= -slopeMin
+bool slopeConfirms = (slopeUp and diPlus > diMinus) or (slopeDown and diMinus > diPlus)
+
+bool bigMove  = math.abs(close - ema) > atr * 2.0
+bool conflict = (bias == "Up" and momoDir == "Down") or (bias == "Down" and momoDir == "Up")
+
+// --- LENS 1: Trend / Structure ----------------------------------------------
+bool trendUp   = structure == "Bullish" and slopeUp
+bool trendDown = structure == "Bearish" and slopeDown
+string trendState =
+     trendUp                       ? "Up trend" :
+     trendDown                     ? "Down trend" :
+     structure == "Bullish"        ? "Up (unconfirmed)" :
+     structure == "Bearish"        ? "Down (unconfirmed)" :
+     structure == "Breakout attempt" ? "Breakout attempt" :
+     structure == "Failed breakout"  ? "Failed breakout" :
+     structure == "Range-bound"      ? "Range-bound" :
+     "No structure"
+float capTrend = switch trendState
+    "Up trend"           => 100.0
+    "Down trend"         => 100.0
+    "Up (unconfirmed)"   => 55.0   // structure says trend but slope does not confirm
+    "Down (unconfirmed)" => 55.0
+    "Breakout attempt"   => 60.0   // HARDENING: breakout attempt -> WATCH, never CLEAR
+    "Failed breakout"    => 40.0
+    "Range-bound"        => 50.0
+    => 45.0                        // No structure
+
+// --- LENS 2: Regime / Chop ---------------------------------------------------
+bool hasDirStruct = (bias != "Neutral") and slopeConfirms
+float capRegimeBase = switch regime
+    "Chop"        => 35.0
+    "Expansion"   => hasDirStruct ? 100.0 : 55.0   // HARDENING: expansion-needs-structure
+    "Trend"       => slopeConfirms ? 95.0 : 55.0   // HARDENING: no trend fallback w/o slope
+    "Compression" => 60.0
+    "Range"       => 55.0
+    => 45.0
+float capRegime = shock ? math.min(50.0, capRegimeBase) : capRegimeBase   // vol shock caps clarity
+string regimeState = regime + (shock ? " (shock)" : "")
+
+// --- LENS 3: Location / Extension -------------------------------------------
+string extensionState =
+     (extended and bigMove)        ? "Over-extended" :
+     extended                      ? "Stretched" :
+     (nearRes and bias == "Up")    ? "Into resistance" :
+     (nearSup and bias == "Down")  ? "Into support (down)" :
+     nearSup                       ? "At support" :
+     nearRes                       ? "At resistance" :
+     midRange                      ? "Mid-range" :
+     "Neutral"
+float capExt = switch extensionState
+    "Over-extended"       => 45.0
+    "Stretched"           => 60.0
+    "Into resistance"     => 65.0  // chasing into resistance during an uptrend
+    "Into support (down)" => 65.0  // chasing into support during a downtrend
+    "At support"          => 90.0  // healthy pullback location
+    "At resistance"       => 80.0
+    "Mid-range"           => 55.0  // poor R/R location
+    => 85.0                        // Neutral
+
+// --- LENS 4: Momentum / Conflict --------------------------------------------
+string momoState = conflict ? "Conflict" : momentum == "Weak" ? "Weak" : momentum == "Fading" ? "Fading" : "OK"
+float capMomoBase = switch momoState
+    "Conflict" => 50.0   // conflicting charts cannot be CLEAR
+    "Weak"     => 55.0   // weak / noisy
+    "Fading"   => 65.0
+    => 95.0
+float capMomo = useMomentum ? capMomoBase : 95.0
+
+// --- COMBINE: negative-first MIN of ceilings --------------------------------
+float rcScore = math.min(math.min(capTrend, capRegime), math.min(capExt, capMomo))
+float minCap  = rcScore
+
+// CLEAR veto (belt-and-suspenders; these conditions already cap below clearMin)
+bool clearVeto = regime == "Chop" or conflict or (extended and bigMove) or shock
+     or structure == "Failed breakout" or structure == "Breakout attempt"
+
+string rcState = (rcScore >= clearMin and not clearVeto) ? "CLEAR" : (rcScore >= watchMin ? "WATCH" : "SKIP")
+
+// why_not_higher: the binding (lowest) lens names the limiter
+string mainReason = "Aligned"
+if rcState == "CLEAR"
+    mainReason := "Structure, regime & location aligned"
+else if capRegime == minCap
+    mainReason := regime == "Chop" ? "Chop / no regime" :
+         (regime == "Expansion" and not hasDirStruct) ? "Expansion lacks structure" :
+         shock ? "Volatility shock" : "Regime limits clarity"
+else if capTrend == minCap
+    mainReason := trendState == "Breakout attempt" ? "Breakout not confirmed" :
+         trendState == "Failed breakout" ? "Failed breakout" :
+         (trendState == "Up (unconfirmed)" or trendState == "Down (unconfirmed)") ? "Trend not confirmed by slope" :
+         trendState == "Range-bound" ? "Range-bound" : "No clear structure"
+else if capExt == minCap
+    mainReason := extensionState == "Over-extended" ? "Over-extended from mean" :
+         extensionState == "Stretched" ? "Momentum stretched" :
+         extensionState == "Mid-range" ? "Mid-range location" : "Extended into a level"
+else if capMomo == minCap
+    mainReason := conflict ? "Momentum conflicts with structure" :
+         momentum == "Weak" ? "Weak / noisy momentum" : "Momentum fading"
+
+// =============================================================================
+// 8.5 PRODUCT DISPLAY MODEL  (presentation only - no scoring here)
+// =============================================================================
+string trendSimple =
+     conflict                                                            ? "Conflict" :
+     (trendState == "Up trend" or trendState == "Up (unconfirmed)")      ? "Up" :
+     (trendState == "Down trend" or trendState == "Down (unconfirmed)")  ? "Down" :
+     trendState == "Breakout attempt"                                    ? "Breakout" :
+     trendState == "Failed breakout"                                     ? "Failed break" :
+     "Neutral"
+string extensionSimple = extensionState == "Over-extended" ? "Extended" : extensionState == "Stretched" ? "Stretched" : "Normal"
+string trendQuality =
+     (slopeConfirms and adxVal >= 25 and (trendState == "Up trend" or trendState == "Down trend")) ? "Strong" :
+     (slopeConfirms and adxVal >= 20)                                                               ? "Moderate" :
+     adxVal < 18                                                                                     ? "Weak" :
+     "Mixed"
+string locationTxt    = rangeZone + " " + str.tostring(rangePos, "#") + "%"
+string zoneQualityTxt = actSide + " " + str.tostring(actStrength, "#")
+// --- Product value layer (display-only; reads engine vars, NO scoring) -------
+// Missing Piece: the clearest, user-friendly "why not CLEAR" (or what's good).
+string missingPiece =
+     rcState == "CLEAR" and (maStack == "Bull Stack" or maStack == "Bear Stack")               ? "Trend aligned" :
+     rcState == "CLEAR"                                                                          ? "Clean structure" :
+     (capExt == minCap and (extensionState == "Over-extended" or extensionState == "Stretched")) ? "Needs to cool off (extended)" :
+     (capRegime == minCap)                                                                       ? "Needs a clean regime" :
+     (capTrend == minCap and structure == "Breakout attempt")                                    ? "Needs breakout confirmation" :
+     (capTrend == minCap and (maStack == "Mixed" or maStack == "Flat"))                          ? "Needs MAs to stack" :
+     (capTrend == minCap)                                                                        ? "Needs slope-confirmed trend" :
+     (capExt == minCap)                                                                          ? "Needs better location" :
+     (capMomo == minCap)                                                                         ? "Needs momentum to align" :
+     "Needs clean structure"
+// Structure Phase: where the chart is structurally (NOT a trade signal).
+string structPhase =
+     structure == "Failed breakout"                               ? "Failed / Broken" :
+     (extended and bigMove)                                       ? "Extended" :
+     structure == "Breakout attempt"                              ? "Breakout Watch" :
+     (trendState == "Up trend" or trendState == "Down trend")     ? "Confirmed Trend" :
+     ((nearSup and bias == "Up") or (nearRes and bias == "Down")) ? "Pullback" :
+     (regime == "Compression" or maStack == "Compression")        ? "Base" :
+     (regime == "Chop" or trendState == "No structure")           ? "No Structure" :
+     "Transition"
+// Chase Risk: am I late / chasing? (reuses extension + location reads only)
+string chaseRisk =
+     (extended and bigMove)                                                                                         ? "High" :
+     (extended or extensionState == "Stretched" or (nearRes and bias == "Up") or (nearSup and bias == "Down"))      ? "Medium" :
+     "Low"
+string markText = rcState + " — " + missingPiece
+
+// =============================================================================
+// 9. VISUAL LAYERS  (MA ribbon, swing structure, Clarity Mark, earned zones)
+//    Premium-calm: few objects, soft colors, clear hierarchy. No signals.
+// =============================================================================
+isDark  = theme == "Dark"
+cGreen  = #2e9e6b
+cBlue   = #2e75b6
+cAmber  = #c9921f
+cRed    = #c0504d
+cGrey   = #6b7785
+txtM    = isDark ? color.new(#e6edf3, 0) : color.new(#1b2330, 0)
+txtD    = isDark ? color.new(#9aa7b4, 0) : color.new(#5b6573, 0)
+panelBg = isDark ? color.new(#0e1117, 12) : color.new(#ffffff, 6)
+headBg  = color.new(cBlue, 78)
+proOrDebug = displayMode == "Pro" or displayMode == "Debug"
+
+// --- LAYER A: Moving-average structure (3 calm lines + subtle ribbon) --------
+maCol = maStack == "Bull Stack" ? cGreen : maStack == "Bear Stack" ? cRed : maStack == "Compression" ? cAmber : cGrey
+fastT = displayMode == "Essential" ? 45 : 20
+slowT = displayMode == "Essential" ? 62 : 45
+showMidLine = showMA and proOrDebug
+pFast = plot(maFast, "EMA Fast", color = showMA      ? color.new(maCol, fastT) : na, linewidth = 2)
+pMid  = plot(maMid,  "EMA Mid",  color = showMidLine ? color.new(maCol, 38)    : na, linewidth = 1)
+pSlow = plot(maSlow, "EMA Slow", color = showMA      ? color.new(cGrey, slowT) : na, linewidth = 1)
+fill(pFast, pMid, color = (showMA and proOrDebug) ? color.new(maCol, 88) : na, title = "MA Ribbon")
+
+// --- LAYER B: Swing structure (recent HH/HL/LH/LL, Pro/Debug only) ----------
+structOn = showStructure and proOrDebug
+var array<label> swLab = array.new<label>()
+if structOn and not na(ph)
+    txtH = (not na(prevPH) and lastPH > prevPH) ? "HH" : "LH"
+    colH = txtH == "HH" ? cGreen : cRed
+    lH = label.new(bar_index - sensitivity, ph, txtH, xloc=xloc.bar_index, yloc=yloc.price, style=label.style_label_down, color=color.new(colH, 82), textcolor=colH, size=size.tiny)
+    array.push(swLab, lH)
+    if array.size(swLab) > maxSwing
+        label.delete(array.shift(swLab))
+if structOn and not na(pl)
+    txtL = (not na(prevPL) and lastPL > prevPL) ? "HL" : "LL"
+    colL = txtL == "HL" ? cGreen : cRed
+    lL = label.new(bar_index - sensitivity, pl, txtL, xloc=xloc.bar_index, yloc=yloc.price, style=label.style_label_up, color=color.new(colL, 82), textcolor=colL, size=size.tiny)
+    array.push(swLab, lL)
+    if array.size(swLab) > maxSwing
+        label.delete(array.shift(swLab))
+
+// --- LAYER B2: Swing spine - faint line through recent swings ----------------
+// Hidden in Essential; on in Debug; in Pro only when `showSpine` is enabled.
+// Structure at a glance, not a signal: connects the last <=5 pivots. One reused
+// polyline, deleted + redrawn on the last bar. No arrows, no targets.
+spineOn = displayMode == "Debug" or (displayMode == "Pro" and showSpine)
+var array<chart.point> spinePts = array.new<chart.point>()
+if spineOn and (not na(ph) or not na(pl))
+    spinePv = not na(ph) ? ph : pl
+    array.push(spinePts, chart.point.from_index(bar_index - sensitivity, spinePv))
+    if array.size(spinePts) > 5
+        array.shift(spinePts)
+var polyline spine = na
+if barstate.islast
+    if not na(spine)
+        polyline.delete(spine)
+        spine := na
+    if spineOn and array.size(spinePts) >= 2
+        spine := polyline.new(spinePts, curved = false, line_color = color.new(cGrey, 72), line_width = 1)
+
+// --- LAYER C: Clarity Mark - ONE reusable label, CHART-ATTACHED -------------
+// Essential / Pro: a tiny state-colored DOT on the latest candle (no text, no
+// right-margin pill) - the fixed dashboard is the primary current-state readout.
+// Debug: the explicit "STATE - reason" pill. One `var label`, anchored at
+// (bar_index, close), updated in place on barstate.islast - it scrolls with the
+// latest bar and never sits as a fixed screen badge.
+markCol  = rcState == "CLEAR" ? cGreen : rcState == "WATCH" ? cAmber : cGrey
+debugMark = displayMode == "Debug"
+mStyle = debugMark ? label.style_label_left : label.style_circle
+mText  = debugMark ? markText : ""
+mSize  = size.small   // C.1: non-Debug dot tiny -> small for visibility (Debug pill already small)
+mTxtCol = debugMark ? color.white : color.new(markCol, 100)
+mBg = debugMark ? color.new(markCol, 12) : markCol
+// Card v2: non-Debug dot shifted 1 bar LEFT (clears the right-axis price tags) + slightly higher lift.
+// Debug pill stays anchored on the last bar. Never bar_index+1 (no future offset).
+int   markX = debugMark ? bar_index : (bar_index > 0 ? bar_index - 1 : bar_index)
+float markY = close + nz(atr, 0) * 0.10
+var label clarity = na
+if showClarityMark and barstate.islast
+    if na(clarity)
+        clarity := label.new(markX, markY, mText, xloc=xloc.bar_index, yloc=yloc.price, style=mStyle, color=mBg, textcolor=mTxtCol, size=mSize)
+    else
+        label.set_xy(clarity, markX, markY)
+        label.set_style(clarity, mStyle)
+        label.set_text(clarity, mText)
+        label.set_size(clarity, mSize)
+        label.set_color(clarity, mBg)
+        label.set_textcolor(clarity, mTxtCol)
+
+// --- LAYER D: State History Strip - TRANSITION-focused (chart-attached) ------
+// Premium history, not dot-noise: steady SKIP is invisible; steady WATCH/CLEAR
+// are faint; state CHANGES are emphasised (CLEAR boldest, WATCH calmer, SKIP a
+// faint tick). The strip should read "mostly SKIP, recently WATCH, rare CLEAR".
+// Scrolls with the bars. No text per bar, no arrows, no signal implication.
+stateChanged = rcState != rcState[1]
+steadyCol = rcState == "CLEAR" ? color.new(cGreen, 55) : color.new(cAmber, 55)
+plotshape(showStateStrip and not stateChanged and rcState != "SKIP", "Strip steady", style=shape.circle, location=location.bottom, color=steadyCol, size=size.tiny)
+plotshape(showStateStrip and stateChanged and rcState == "CLEAR", "Strip CLEAR", style=shape.circle, location=location.bottom, color=cGreen, size=size.normal)
+plotshape(showStateStrip and stateChanged and rcState == "WATCH", "Strip WATCH", style=shape.circle, location=location.bottom, color=cAmber, size=size.small)
+plotshape(showStateStrip and stateChanged and rcState == "SKIP",  "Strip SKIP",  style=shape.circle, location=location.bottom, color=color.new(cGrey, 35), size=size.tiny)
+
+// --- LAYER E: Earned zones (at most ONE, very subtle, only when earned) ------
+// SKIP -> never. WATCH -> only if price is AT a boundary that explains the watch.
+// CLEAR -> one earned reference. Box is reused (set_*) / deleted - never spammed.
+strongWatch  = rcState == "WATCH" and nearBoundary and (rcScore >= 68 or structure == "Breakout attempt" or regime == "Compression")
+zonesAllowed = showZones and proOrDebug
+zoneEarned   = zonesAllowed and (rcState == "CLEAR" or strongWatch) and actStrength >= 45
+actLevel     = actSide == "Resistance" ? resLevel : supLevel
+zoneBorderT  = rcState == "CLEAR" ? 60 : 78   // WATCH zones fainter than CLEAR
+zoneFillT    = rcState == "CLEAR" ? 90 : 95
+var box zoneBox = na
+if barstate.islast
+    if zoneEarned and not na(actLevel)
+        zcol = actSide == "Resistance" ? cRed : cGreen
+        if na(zoneBox)
+            zoneBox := box.new(bar_index - 12, actLevel + zoneTol, bar_index, actLevel - zoneTol, border_color=color.new(zcol, zoneBorderT), bgcolor=color.new(zcol, zoneFillT))
+        else
+            box.set_lefttop(zoneBox, bar_index - 12, actLevel + zoneTol)
+            box.set_rightbottom(zoneBox, bar_index, actLevel - zoneTol)
+            box.set_border_color(zoneBox, color.new(zcol, zoneBorderT))
+            box.set_bgcolor(zoneBox, color.new(zcol, zoneFillT))
+    else if not na(zoneBox)
+        box.delete(zoneBox)
+        zoneBox := na
+
+// --- Range bounds (Debug only, subtle dotted) -------------------------------
+rangeOn = showRange and displayMode == "Debug"
+var line hiLine = na
+var line loLine = na
+if barstate.islast
+    if rangeOn and not na(rangeHi)
+        if na(hiLine)
+            hiLine := line.new(bar_index - 30, rangeHi, bar_index, rangeHi, color=color.new(cGrey, 45), style=line.style_dotted)
+        else
+            line.set_xy1(hiLine, bar_index - 30, rangeHi)
+            line.set_xy2(hiLine, bar_index, rangeHi)
+    else if not na(hiLine)
+        line.delete(hiLine)
+        hiLine := na
+    if rangeOn and not na(rangeLo)
+        if na(loLine)
+            loLine := line.new(bar_index - 30, rangeLo, bar_index, rangeLo, color=color.new(cGrey, 45), style=line.style_dotted)
+        else
+            line.set_xy1(loLine, bar_index - 30, rangeLo)
+            line.set_xy2(loLine, bar_index, rangeLo)
+    else if not na(loLine)
+        line.delete(loLine)
+        loLine := na
+
+// =============================================================================
+// 10. DASHBOARD  (compact, mode-aware. Hierarchy: State -> Reason -> context -> Score)
+// =============================================================================
+tblPos = switch dashPos
+    "Top Left"     => position.top_left
+    "Bottom Right" => position.bottom_right
+    "Bottom Left"  => position.bottom_left
+    "Middle Right" => position.middle_right
+    => position.top_right
+
+colorFor(s) =>
+    switch s
+        "CLEAR"           => cGreen
+        "WATCH"           => cAmber
+        "SKIP"            => cGrey
+        "Up"              => cGreen
+        "Bull Stack"      => cGreen
+        "Down"            => cRed
+        "Bear Stack"      => cRed
+        "Conflict"        => cRed
+        "Compression"     => cAmber
+        "Extended"        => cAmber
+        "Stretched"       => cAmber
+        "Low"             => cGreen
+        "Medium"          => cAmber
+        "High"            => cRed
+        "Confirmed Trend" => cGreen
+        "Failed / Broken" => cRed
+        "Breakout Watch"  => cAmber
+        "Pullback"        => cBlue
+        "Base"            => cGrey
+        "No Structure"    => cGrey
+        "Transition"      => cGrey
+        => txtM
+
+// Card v2 styling: uniform panel bg + one very soft outer frame (high transparency),
+// NO internal gridlines (border_width stays 0). Size kept at 2x20 to avoid row-index issues.
+var table dash = table.new(tblPos, 2, 20, bgcolor=panelBg, frame_color=color.new(cGrey, 84), frame_width=1, border_width=0)
+stateTxt = barstate.isconfirmed ? "confirmed" : "forming"
+
+if barstate.islast
+    int rw = 0
+    // Title (C.1: Pro/Debug only - Essential stays a compact 4-row card)
+    if proOrDebug
+        table.cell(dash, 0, rw, "RangeClarity", text_color=txtM, text_halign=text.align_left, text_size=size.small, bgcolor=headBg)
+        table.cell(dash, 1, rw, syminfo.ticker + " " + timeframe.period, text_color=txtD, text_halign=text.align_right, text_size=size.tiny, bgcolor=headBg)
+        rw += 1
+    // PRIMARY (fixed HUD verdict): State
+    table.cell(dash, 0, rw, "State", text_color=txtD, text_halign=text.align_left, text_size=size.small, bgcolor=panelBg)
+    table.cell(dash, 1, rw, rcState, text_color=colorFor(rcState), text_halign=text.align_right, text_size=size.large, bgcolor=panelBg)
+    rw += 1
+    // Missing Piece (what would move it toward CLEAR)
+    table.cell(dash, 0, rw, "Missing Piece", text_color=txtD, text_halign=text.align_left, text_size=size.small, bgcolor=panelBg)
+    table.cell(dash, 1, rw, missingPiece, text_color=txtM, text_halign=text.align_right, text_size=size.small, bgcolor=panelBg)
+    rw += 1
+    // Structure Phase (the chart's narrative word)
+    table.cell(dash, 0, rw, "Phase", text_color=txtD, text_halign=text.align_left, text_size=size.small, bgcolor=panelBg)
+    table.cell(dash, 1, rw, structPhase, text_color=colorFor(structPhase), text_halign=text.align_right, text_size=size.small, bgcolor=panelBg)
+    rw += 1
+    // Chase Risk
+    table.cell(dash, 0, rw, "Chase", text_color=txtD, text_halign=text.align_left, text_size=size.small, bgcolor=panelBg)
+    table.cell(dash, 1, rw, chaseRisk, text_color=colorFor(chaseRisk), text_halign=text.align_right, text_size=size.small, bgcolor=panelBg)
+    rw += 1
+    // PRO adds: MA Structure / Trend / Regime / Location / Zone Quality
+    if proOrDebug
+        table.cell(dash, 0, rw, "MA Structure", text_color=txtD, text_halign=text.align_left, text_size=size.small, bgcolor=panelBg)
+        table.cell(dash, 1, rw, maStack, text_color=colorFor(maStack), text_halign=text.align_right, text_size=size.small, bgcolor=panelBg)
+        rw += 1
+        table.cell(dash, 0, rw, "Trend", text_color=txtD, text_halign=text.align_left, text_size=size.small, bgcolor=panelBg)
+        table.cell(dash, 1, rw, trendSimple, text_color=colorFor(trendSimple), text_halign=text.align_right, text_size=size.small, bgcolor=panelBg)
+        rw += 1
+        table.cell(dash, 0, rw, "Regime", text_color=txtD, text_halign=text.align_left, text_size=size.small, bgcolor=panelBg)
+        table.cell(dash, 1, rw, regimeState, text_color=colorFor(regime), text_halign=text.align_right, text_size=size.small, bgcolor=panelBg)
+        rw += 1
+        table.cell(dash, 0, rw, "Location", text_color=txtD, text_halign=text.align_left, text_size=size.small, bgcolor=panelBg)
+        table.cell(dash, 1, rw, locationTxt, text_color=txtM, text_halign=text.align_right, text_size=size.small, bgcolor=panelBg)
+        rw += 1
+        table.cell(dash, 0, rw, "Zone Quality", text_color=txtD, text_halign=text.align_left, text_size=size.small, bgcolor=panelBg)
+        table.cell(dash, 1, rw, zoneQualityTxt, text_color=txtM, text_halign=text.align_right, text_size=size.small, bgcolor=panelBg)
+        rw += 1
+    // DEBUG adds: internals + raw score
+    if displayMode == "Debug"
+        table.cell(dash, 0, rw, "Caps T/R/L/M", text_color=txtD, text_halign=text.align_left, text_size=size.tiny, bgcolor=panelBg)
+        table.cell(dash, 1, rw, str.tostring(capTrend,"#")+"/"+str.tostring(capRegime,"#")+"/"+str.tostring(capExt,"#")+"/"+str.tostring(capMomo,"#"), text_color=txtD, text_halign=text.align_right, text_size=size.tiny, bgcolor=panelBg)
+        rw += 1
+        table.cell(dash, 0, rw, "ADX +DI/-DI", text_color=txtD, text_halign=text.align_left, text_size=size.tiny, bgcolor=panelBg)
+        table.cell(dash, 1, rw, str.tostring(adxVal,"#")+"  "+str.tostring(diPlus,"#")+"/"+str.tostring(diMinus,"#"), text_color=txtD, text_halign=text.align_right, text_size=size.tiny, bgcolor=panelBg)
+        rw += 1
+        table.cell(dash, 0, rw, "slopeConfirms", text_color=txtD, text_halign=text.align_left, text_size=size.tiny, bgcolor=panelBg)
+        table.cell(dash, 1, rw, slopeConfirms ? "yes" : "no", text_color=txtD, text_halign=text.align_right, text_size=size.tiny, bgcolor=panelBg)
+        rw += 1
+        table.cell(dash, 0, rw, "Structure", text_color=txtD, text_halign=text.align_left, text_size=size.tiny, bgcolor=panelBg)
+        table.cell(dash, 1, rw, structure + (bias != "Neutral" ? " (" + bias + ")" : ""), text_color=txtD, text_halign=text.align_right, text_size=size.tiny, bgcolor=panelBg)
+        rw += 1
+        table.cell(dash, 0, rw, "Trend Quality", text_color=txtD, text_halign=text.align_left, text_size=size.tiny, bgcolor=panelBg)
+        table.cell(dash, 1, rw, trendQuality, text_color=txtD, text_halign=text.align_right, text_size=size.tiny, bgcolor=panelBg)
+        rw += 1
+        table.cell(dash, 0, rw, "Extension", text_color=txtD, text_halign=text.align_left, text_size=size.tiny, bgcolor=panelBg)
+        table.cell(dash, 1, rw, extensionSimple, text_color=colorFor(extensionSimple), text_halign=text.align_right, text_size=size.tiny, bgcolor=panelBg)
+        rw += 1
+        table.cell(dash, 0, rw, "RC Score", text_color=txtD, text_halign=text.align_left, text_size=size.tiny, bgcolor=panelBg)
+        table.cell(dash, 1, rw, str.tostring(rcScore, "#") + "  (" + stateTxt + ")", text_color=txtD, text_halign=text.align_right, text_size=size.tiny, bgcolor=panelBg)
+        rw += 1
+    // footer (C.1: Pro/Debug only - Essential stays compact, no footer row)
+    if proOrDebug
+        table.cell(dash, 0, rw, "", text_color=txtD, text_halign=text.align_left, text_size=size.tiny, bgcolor=panelBg)
+        table.cell(dash, 1, rw, "context only - not advice", text_color=txtD, text_halign=text.align_right, text_size=size.tiny, bgcolor=panelBg)
+
+// =============================================================================
+// 11. DEBUG OUTPUTS  (Data Window only - no chart visuals; for QA + Layer 1)
+// =============================================================================
+plot(rcScore,   "rcScore",   display=display.data_window)
+plot(capTrend,  "capTrend",  display=display.data_window)
+plot(capRegime, "capRegime", display=display.data_window)
+plot(capExt,    "capExt",    display=display.data_window)
+plot(capMomo,   "capMomo",   display=display.data_window)
+plot(slopeConfirms ? 1 : 0, "slopeConfirms", display=display.data_window)
+plot(rcState == "CLEAR" ? 2 : rcState == "WATCH" ? 1 : 0, "rcStateCode (0=SKIP,1=WATCH,2=CLEAR)", display=display.data_window)
+
+// =============================================================================
+// 12. ALERTS  (descriptive only - no buy/sell wording; confirmed-bar gated)
+// =============================================================================
+alertcondition(rcState == "CLEAR" and rcState[1] != "CLEAR" and barstate.isconfirmed, title="RangeClarity Beta: CLEAR", message="RangeClarity: chart reached CLEAR triage state (context only, not advice).")
+alertcondition(rcState == "WATCH" and rcState[1] == "SKIP" and barstate.isconfirmed, title="RangeClarity Beta: WATCH", message="RangeClarity: chart moved to WATCH (context only, not advice).")
+alertcondition(nearSup and barstate.isconfirmed, title="RangeClarity Beta: Near Support", message="RangeClarity: price near support zone (context only, not advice).")
+alertcondition(nearRes and barstate.isconfirmed, title="RangeClarity Beta: Near Resistance", message="RangeClarity: price near resistance zone (context only, not advice).")
+alertcondition(extended and barstate.isconfirmed, title="RangeClarity Beta: Extended", message="RangeClarity: momentum is extended (context only, not advice).")
+
+// =============================================================================
+// REPAINTING NOTES
+// -----------------------------------------------------------------------------
+// - Swing pivots confirm `Sensitivity` bars AFTER the pivot bar; this lag is
+//   intentional and honest. Pivots are never back-dated.
+// - rcState / rcScore use confirmed pivot data; alerts are gated on
+//   barstate.isconfirmed so they cannot flip intrabar.
+// - rcScore may update on the forming bar; it is final on close. The dashboard
+//   shows "forming" vs "confirmed" so the read state is explicit.
+// - No request.security / lookahead is used (no MTF in the beta engine).
+// =============================================================================
