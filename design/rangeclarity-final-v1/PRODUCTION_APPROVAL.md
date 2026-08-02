@@ -5,7 +5,7 @@ MODE B; two founder-side steps remain — no code blockers).
 
 | Item | Value |
 |---|---|
-| Branch / final SHA | `redesign/homepage-mockup-1to1` @ (see git log — commit after this doc set) |
+| Branch / final SHA | `redesign/homepage-mockup-1to1` @ 798d514 → final: 798d514 |
 | Production baseline | `landing-mobile-cta-polish` @ 7ca7815 (Vercel dpl_75vDAuA7…, rollback candidate) |
 | Base branch | handoff/agent-deck-20260727 @ 1349114 |
 | Preview URL | pending founder push (see PREVIEW_VALIDATION.md — exact commands) |
