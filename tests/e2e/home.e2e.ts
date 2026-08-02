@@ -8,7 +8,7 @@ test.describe("homepage smoke", () => {
 
   test("loads with the core thesis and primary CTA", async ({ page }) => {
     await expect(
-      page.getByRole("heading", { level: 1, name: /Most charts do not deserve attention today/i }),
+      page.getByRole("heading", { level: 1, name: /Most charts do\s*not deserve your\s*attention today/i }),
     ).toBeVisible();
 
     // Primary CTA (hero) — teal/amber button linking into the beta funnel.

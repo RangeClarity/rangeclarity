@@ -52,7 +52,7 @@ export function HowItWorksSection() {
             })}
           </ol>
           <aside className={styles.howQuote}>
-            <FoxSeal size={26} className={styles.howQuoteSeal} />
+            <FoxSeal size={20} className={styles.howQuoteSeal} />
             <p className={styles.howQuoteLead}>{HOW_QUOTE.lead}</p>
             <p className={styles.howQuoteBody}>{HOW_QUOTE.body}</p>
           </aside>
@@ -68,8 +68,8 @@ function ShieldGraphic() {
   return (
     <svg
       className={styles.shieldSvg}
-      width="150"
-      height="168"
+      width="132"
+      height="148"
       viewBox="0 0 150 168"
       fill="none"
       aria-hidden="true"

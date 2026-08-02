@@ -54,7 +54,7 @@ function SessionRing() {
   return (
     <div className={styles.ring}>
       <svg className={styles.ringSvg} width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle cx={cx} cy={cx} r={r} fill="none" stroke="rgba(242,241,236,0.08)" strokeWidth="6" />
+        <circle cx={cx} cy={cx} r={r} fill="none" stroke="rgba(242,241,236,0.08)" strokeWidth="6.5" />
         {segs.map((s, i) => {
           const len = (s.n / SESSION.scanned) * usable;
           const el = (
@@ -65,7 +65,7 @@ function SessionRing() {
               r={r}
               fill="none"
               stroke={s.color}
-              strokeWidth="6"
+              strokeWidth="6.5"
               strokeLinecap="round"
               strokeDasharray={`${len} ${C - len}`}
               strokeDashoffset={-offset}
@@ -136,13 +136,15 @@ function ReportCard({
         </div>
       </div>
       <div className={styles.timeBlock}>
-        <span className={styles.blockLbl}>Time Saved</span>
-        <span className={styles.timeVal}>~{SESSION.minutesSaved} min</span>
-        <span className={styles.timeSub}>vs. reviewing all {SESSION.scanned} charts manually</span>
+        <div className={styles.timeLeft}>
+          <span className={styles.blockLbl}>Time Saved</span>
+          <span className={styles.timeVal}>~{SESSION.minutesSaved} min</span>
+          <span className={styles.timeSub}>vs. full manual review</span>
+        </div>
       </div>
-      <div className={styles.weakest}>
+      <div className={styles.weakestMini}>
         <span className={styles.blockLbl}>Weakest lens</span>
-        <span className={styles.weakestVal}>{selected.weakestLens}</span>
+        <span className={styles.weakestMiniVal}>{selected.weakestLens}</span>
       </div>
       <div className={styles.reportFoot}>
         <span className={styles.scanAge}>Scanned {scanAge}</span>
@@ -388,7 +390,7 @@ export default function HeroProductDemo({
                       style={dense ? { paddingTop: 2, paddingBottom: 2 } : undefined}
                     >
                       <span className={styles.spark}>
-                        <Sparkline inst={inst} color={STATE_COLOR[inst.state]} />
+                        <Sparkline inst={inst} color="#8E8B84" />
                       </span>
                       <span className={styles.rowSym}>
                         <span className={styles.rowTicker}>{inst.sym}</span>
@@ -441,25 +443,24 @@ export default function HeroProductDemo({
               <div className={styles.chartBox}>
                 <ProductChart inst={selected} showChannel={showChannel} showRibbon={showRibbon} />
               </div>
+              <div className={styles.legendRow}>
+                {LEGEND.map((l) => (
+                  <div key={l.state} className={`${styles.legendCard} ${styles[`legend${l.state}` as keyof typeof styles]}`}>
+                    <span className={styles.legendTitle}>{l.state}</span>
+                    <p>
+                      {l.lines.map((line, i) => (
+                        <span key={i}>
+                          {line}
+                          {i < l.lines.length - 1 ? <br /> : null}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <ReportCard selected={selected} scanAge={scanAge} onRescan={onRescan} rescanning={rescanning} />
-          </div>
-
-          <div className={styles.legendRow}>
-            {LEGEND.map((l) => (
-              <div key={l.state} className={`${styles.legendCard} ${styles[`legend${l.state}` as keyof typeof styles]}`}>
-                <span className={styles.legendTitle}>{l.state}</span>
-                <p>
-                  {l.lines.map((line, i) => (
-                    <span key={i}>
-                      {line}
-                      {i < l.lines.length - 1 ? <br /> : null}
-                    </span>
-                  ))}
-                </p>
-              </div>
-            ))}
           </div>
           <p className={styles.demoDisclosure}>{DEMO_DISCLOSURE}</p>
         </>

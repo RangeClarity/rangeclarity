@@ -20,7 +20,6 @@ export const LINKS = {
   terms: "/terms",
   privacy: "/privacy",
   feedback: "/beta/feedback",
-  guide: "/indicator-guide",
   setup: "/tradingview-setup",
   howToUse: "/beta/how-to-use",
   x: "https://x.com/GetRangeClarity",
@@ -39,10 +38,10 @@ export const NAV_ITEMS = [
 ] as const;
 
 export const RESOURCE_LINKS = [
-  { label: "Indicator Guide", href: LINKS.guide },
-  { label: "TradingView Setup", href: LINKS.setup },
   { label: "How To Use", href: LINKS.howToUse },
+  { label: "TradingView Setup", href: LINKS.setup },
   { label: "Beta FAQ", href: LINKS.faqPage },
+  { label: "Disclaimer", href: LINKS.disclaimer },
   { label: "Feedback", href: LINKS.feedback },
 ] as const;
 
@@ -78,7 +77,7 @@ export type Instrument = {
   last: number;
   decimals: number;
   /** trend character drives the generated series */
-  character: "trend-up" | "trend-pullback" | "chop" | "fade";
+  character: "trend-up" | "trend-pullback" | "chop" | "fade" | "range";
   weakestLens: string;
   phase: string;
   note: string;
@@ -87,15 +86,15 @@ export type Instrument = {
 /** Doctrine-consistent session: CLEAR is rare (1/10), most charts filtered out.
  *  Totals in the Report Card are COMPUTED from this list so they always sum. */
 export const INSTRUMENTS: Instrument[] = [
-  { sym: "ETHUSD", tf: "1H", state: "CLEAR", score: 82, seed: 11, low: 1400, high: 2600, last: 1848.11, decimals: 2, character: "trend-up", weakestLens: "Participation", phase: "Trending, inside channel", note: "Structure passed the strict threshold." },
-  { sym: "SOLUSD", tf: "4H", state: "WATCH", score: 71, seed: 23, low: 96, high: 178, last: 141.62, decimals: 2, character: "trend-pullback", weakestLens: "Location", phase: "Pullback toward range mid", note: "Location unresolved — one piece missing." },
-  { sym: "AAPL", tf: "1D", state: "WATCH", score: 68, seed: 37, low: 168, high: 216, last: 197.85, decimals: 2, character: "trend-pullback", weakestLens: "Volume confirmation", phase: "Uptrend, thin participation", note: "Participation unresolved." },
-  { sym: "EURUSD", tf: "15M", state: "WATCH", score: 55, seed: 41, low: 1.062, high: 1.098, last: 1.0841, decimals: 4, character: "chop", weakestLens: "Range position", phase: "Compressing near mid-range", note: "Neutral context — key level undecided." },
-  { sym: "BTCUSD", tf: "4H", state: "WATCH", score: 64, seed: 53, low: 58200, high: 71800, last: 66412, decimals: 0, character: "trend-pullback", weakestLens: "Extension", phase: "Extended from balance", note: "Extension caps the read." },
+  { sym: "ETHUSD", tf: "1H", state: "CLEAR", score: 82, seed: 11, low: 1400, high: 2600, last: 1848.11, decimals: 2, character: "trend-up", weakestLens: "Participation", phase: "Trending · in channel", note: "Structure passed the strict threshold." },
+  { sym: "SOLUSD", tf: "4H", state: "WATCH", score: 71, seed: 23, low: 96, high: 178, last: 141.62, decimals: 2, character: "trend-pullback", weakestLens: "Location", phase: "Pullback to mid", note: "Location unresolved — one piece missing." },
+  { sym: "AAPL", tf: "1D", state: "WATCH", score: 68, seed: 37, low: 168, high: 216, last: 197.85, decimals: 2, character: "trend-pullback", weakestLens: "Volume confirmation", phase: "Thin participation", note: "Participation unresolved." },
+  { sym: "EURUSD", tf: "15M", state: "WATCH", score: 55, seed: 41, low: 1.062, high: 1.098, last: 1.0841, decimals: 4, character: "chop", weakestLens: "Range position", phase: "Mid-range squeeze", note: "Neutral context — key level undecided." },
+  { sym: "BTCUSD", tf: "4H", state: "WATCH", score: 64, seed: 53, low: 58200, high: 71800, last: 66412, decimals: 0, character: "trend-pullback", weakestLens: "Extension", phase: "Extended", note: "Extension caps the read." },
   { sym: "NVDA", tf: "1D", state: "SKIP", score: 28, seed: 61, low: 96, high: 128, last: 104.7, decimals: 1, character: "fade", weakestLens: "Structure", phase: "Broken sequence", note: "Weak structure — has not earned attention." },
-  { sym: "XAUUSD", tf: "1H", state: "SKIP", score: 24, seed: 71, low: 2296, high: 2382, last: 2331.4, decimals: 1, character: "chop", weakestLens: "Trend", phase: "No directional sequence", note: "Chop — filtered out." },
+  { sym: "XAUUSD", tf: "1H", state: "SKIP", score: 24, seed: 71, low: 2296, high: 2382, last: 2331.4, decimals: 1, character: "chop", weakestLens: "Trend", phase: "No sequence", note: "Chop — filtered out." },
   { sym: "GBPJPY", tf: "4H", state: "SKIP", score: 31, seed: 83, low: 196.2, high: 205.8, last: 199.71, decimals: 2, character: "chop", weakestLens: "Range clarity", phase: "Overlapping ranges", note: "Conflicting levels — filtered out." },
-  { sym: "TSLA", tf: "1D", state: "SKIP", score: 26, seed: 97, low: 168, high: 214, last: 181.2, decimals: 1, character: "fade", weakestLens: "Momentum context", phase: "Failed continuation", note: "No aligned context — filtered out." },
+  { sym: "TSLA", tf: "1D", state: "SKIP", score: 26, seed: 97, low: 168, high: 214, last: 181.2, decimals: 1, character: "fade", weakestLens: "Momentum context", phase: "Failed follow-through", note: "No aligned context — filtered out." },
   { sym: "SPX500", tf: "1D", state: "SKIP", score: 22, seed: 103, low: 5480, high: 5720, last: 5541, decimals: 0, character: "chop", weakestLens: "Location", phase: "Mid-range drift", note: "Nothing to resolve — filtered out." },
 ];
 
@@ -120,6 +119,7 @@ export function genSeries(inst: Instrument, n = 84): Candle[] {
     inst.character === "trend-up" ? 0.55 :
     inst.character === "trend-pullback" ? 0.38 :
     inst.character === "fade" ? -0.34 : 0.02;
+  const meanRevert = inst.character === "range" ? 0.16 : 0;
   const vol =
     inst.character === "chop" ? 1.25 :
     inst.character === "fade" ? 1.05 : 0.9;
@@ -129,7 +129,7 @@ export function genSeries(inst: Instrument, n = 84): Candle[] {
   for (let i = 0; i < n; i++) {
     const wave = Math.sin(i / (7 + (inst.seed % 5))) * 0.7 * vol;
     const shock = (r() - 0.5) * 2.6 * vol;
-    let d = drift + wave + shock;
+    let d = drift + wave + shock - meanRevert * x;
     if (inst.character === "trend-pullback" && i > n * 0.72) d -= 1.15; // late pullback
     if (inst.character === "trend-up" && i > n * 0.86) d -= 0.75;      // cooling top
     x += d;
@@ -186,15 +186,15 @@ export const SESSION = {
 export const LEGEND = [
   {
     state: "SKIP" as GateState,
-    lines: ["Weak structure", "High risk of noise", "Has not earned attention"],
+    lines: ["Weak structure", "High noise risk"],
   },
   {
     state: "WATCH" as GateState,
-    lines: ["Partial clarity", "One named piece unresolved", "Context, not action"],
+    lines: ["Partial clarity", "One piece missing"],
   },
   {
     state: "CLEAR" as GateState,
-    lines: ["Strict threshold passed", "Rare by design", "Deserves deeper review"],
+    lines: ["Threshold passed", "Rare by design"],
   },
 ] as const;
 
@@ -248,8 +248,7 @@ export const MEMBERS = {
     { text: "Skip / Clear / Watch triage", tag: null },
     { text: "Structure, range & context analysis", tag: null },
     { text: "Any market & timeframe", tag: null },
-    { text: "10-Chart Attention Journal", tag: null },
-    { text: "Setup guide & state orientation", tag: null },
+    { text: "10-Chart Attention Journal + guide", tag: null },
     { text: "Private Beta Desk & founder support", tag: null },
     { text: "Calibration + updates during beta", tag: null },
   ],
@@ -260,10 +259,10 @@ export const EXAMPLES = {
   lead: "How RangeClarity filters noise and highlights what matters.",
   cards: [
     { state: "SKIP" as GateState, seed: 131, character: "fade" as const, caption: ["Weak structure,", "no momentum"] },
-    { state: "WATCH" as GateState, seed: 173, character: "chop" as const, caption: ["Chop zone,", "needs confirmation"] },
+    { state: "WATCH" as GateState, seed: 149, character: "range" as const, caption: ["Chop zone,", "needs confirmation"] },
     { state: "CLEAR" as GateState, seed: 167, character: "trend-up" as const, caption: ["Strong trend,", "aligned structure"] },
   ],
-  moreHref: LINKS.guide,
+  moreHref: LINKS.freePreview,
   moreLabel: "View more examples",
 } as const;
 
@@ -273,8 +272,8 @@ export const EXAMPLES = {
  *  CTAs route through /beta so the existing signup → Lemon Squeezy flow is used. */
 export const PRICING = {
   eyebrow: "Simple Pricing. Powerful Edge.",
-  microcopy: "Hosted checkout by Lemon Squeezy · TradingView access granted manually after payment confirmation and review (typically 24–48h during beta).",
-  freeNote: { pre: "Not ready yet?", label: "See the Free Preview", href: LINKS.freePreview, post: "— preview notes, sample Report Cards and product updates. $0, lead capture only." },
+  microcopy: "Hosted checkout by Lemon Squeezy · TradingView access granted manually after payment confirmation and review (typically 24‑48h during beta).",
+  freeNote: { pre: "Not ready yet?", label: "See Free Preview", href: LINKS.freePreview, post: "— preview notes, sample Report Cards and product updates. $0, lead capture only." },
   plans: [
     {
       id: "beta_29",
@@ -283,12 +282,12 @@ export const PRICING = {
       price: "$29.90",
       cadence: "one-time",
       features: [
-        "Invite-only TradingView indicator",
-        "Skip / Watch / Clear + RC Score",
-        "Any market, any timeframe",
+        "Invite-only TradingView layer",
+        "Skip / Clear / Watch triage",
+        "RangeClarity Score (0–100)",
         "10-Chart Attention Journal",
-        "Setup guide & state orientation",
-        "Private Beta Desk after review",
+        "Setup guide + orientation",
+        "Private Beta Desk access",
       ],
       cta: "Get Beta Access",
       href: LINKS.primaryCta,

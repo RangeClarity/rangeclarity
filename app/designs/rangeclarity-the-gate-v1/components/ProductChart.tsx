@@ -45,7 +45,8 @@ export default function ProductChart({
     xs.reduce((s, xi, i) => s + (xi - mx) * (closes[i] - my), 0) /
     (xs.reduce((s, xi) => s + (xi - mx) * (xi - mx), 0) || 1);
   const b0 = my - slope * mx;
-  const dev = Math.max(...closes.map((c, i) => Math.abs(c - (b0 + slope * i))));
+  const resid = closes.map((c, i) => Math.abs(c - (b0 + slope * i))).sort((a, b) => a - b);
+  const dev = resid[Math.floor(resid.length * 0.88)];
   const chan = (i: number, off: number) => y(b0 + slope * i + off);
 
   /* MA ribbon */
@@ -103,8 +104,8 @@ export default function ProductChart({
         {/* trend channel */}
         {showChannel ? (
           <g stroke="#E8A13D" strokeWidth="1.25" opacity="0.8">
-            <line x1={x(0)} y1={chan(0, dev * 0.95)} x2={x(n - 1)} y2={chan(n - 1, dev * 0.95)} vectorEffect="non-scaling-stroke" />
-            <line x1={x(0)} y1={chan(0, -dev * 0.95)} x2={x(n - 1)} y2={chan(n - 1, -dev * 0.95)} vectorEffect="non-scaling-stroke" />
+            <line x1={x(0)} y1={chan(0, dev)} x2={x(n - 1)} y2={chan(n - 1, dev)} vectorEffect="non-scaling-stroke" />
+            <line x1={x(0)} y1={chan(0, -dev)} x2={x(n - 1)} y2={chan(n - 1, -dev)} vectorEffect="non-scaling-stroke" />
           </g>
         ) : null}
 
@@ -139,8 +140,8 @@ export default function ProductChart({
         {/* volume dots */}
         <g fill="#E8A13D">
           {candles.map((c, i) =>
-            c.v > 0.95 ? (
-              <circle key={i} cx={x(i)} cy={H - 10} r={1.6 + c.v * 2.1} opacity={0.2 + Math.min(0.5, c.v * 0.26)} />
+            c.v > 0.82 ? (
+              <circle key={i} cx={x(i)} cy={H - 10} r={2.2 + c.v * 2.6} opacity={0.3 + Math.min(0.5, c.v * 0.3)} />
             ) : null,
           )}
         </g>
@@ -157,21 +158,23 @@ export default function ProductChart({
           borderLeft: "1px solid rgba(242,241,236,0.07)",
         }}
       >
-        {levels.map((l) => (
-          <span
-            key={l.p}
-            style={{
-              position: "absolute",
-              top: `${l.f}%`,
-              left: 7,
-              transform: "translateY(-50%)",
-              letterSpacing: "0.02em",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {fmt(l.p)}
-          </span>
-        ))}
+        {levels
+          .filter((l) => Math.abs(l.f - lastF) > 5.5)
+          .map((l) => (
+            <span
+              key={l.p}
+              style={{
+                position: "absolute",
+                top: `${l.f}%`,
+                left: 7,
+                transform: "translateY(-50%)",
+                letterSpacing: "0.02em",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {fmt(l.p)}
+            </span>
+          ))}
         <span
           style={{
             position: "absolute",
@@ -200,7 +203,7 @@ export function MiniCandles({
   seed,
   character,
   color,
-  n = 26,
+  n = 40,
 }: {
   seed: number;
   character: Instrument["character"];
@@ -209,7 +212,7 @@ export function MiniCandles({
 }) {
   const inst = { seed, character, low: 10, high: 90, last: character === "fade" ? 24 : character === "trend-up" ? 78 : 52, decimals: 0 } as Instrument;
   const candles = genSeries(inst, n);
-  const W = 100;
+  const W = 160;
   const H = 46;
   const lows = candles.map((c) => c.l);
   const highs = candles.map((c) => c.h);
@@ -218,25 +221,26 @@ export function MiniCandles({
   const span = max - min || 1;
   const x = (i: number) => (i + 0.5) * (W / n);
   const y = (p: number) => 3 + (1 - (p - min) / span) * (H - 6);
-  const cw = (W / n) * 0.55;
+  const cw = (W / n) * 0.5;
+  const emaLine = ema(candles.map((c) => c.c), 9);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" aria-hidden="true" preserveAspectRatio="none">
       {candles.map((c, i) => {
         const up = c.c >= c.o;
         const col = up ? "#2F9E6A" : "#C14B41";
         return (
-          <g key={i} stroke={col} fill={col} opacity={0.9}>
-            <line x1={x(i)} x2={x(i)} y1={y(c.h)} y2={y(c.l)} strokeWidth="0.7" />
-            <rect x={x(i) - cw / 2} y={y(Math.max(c.o, c.c))} width={cw} height={Math.max(0.9, Math.abs(y(c.o) - y(c.c)))} rx={0.4} />
+          <g key={i} stroke={col} fill={col} opacity={0.92}>
+            <line x1={x(i)} x2={x(i)} y1={y(c.h)} y2={y(c.l)} strokeWidth="0.55" />
+            <rect x={x(i) - cw / 2} y={y(Math.max(c.o, c.c))} width={cw} height={Math.max(0.8, Math.abs(y(c.o) - y(c.c)))} />
           </g>
         );
       })}
       <polyline
-        points={candles.map((c, i) => `${x(i).toFixed(1)},${y((c.o + c.c) / 2).toFixed(1)}`).join(" ")}
+        points={emaLine.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}
         fill="none"
         stroke={color}
-        strokeWidth="1"
-        opacity="0.55"
+        strokeWidth="0.8"
+        opacity="0.5"
       />
     </svg>
   );
