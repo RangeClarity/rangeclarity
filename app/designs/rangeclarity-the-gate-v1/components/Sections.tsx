@@ -26,50 +26,55 @@ const STATE_COLOR: Record<GateState, string> = {
 
 export function HowItWorksSection() {
   return (
-    <section id="how" className={`${styles.section} ${styles.sectionBand}`} aria-labelledby="how-title">
+    <section id="how" className={styles.section} aria-labelledby="how-title">
       <div className={styles.container}>
-        <span className={styles.sectionEyebrow} id="how-title">
-          How It Works
-        </span>
-        <div className={styles.howGrid}>
-          <ol className={styles.steps}>
-            {HOW_STEPS.map((s) => {
-              const Icon = MICRO_ICON[s.icon as keyof typeof MICRO_ICON];
-              return (
-                <li key={s.n} className={styles.step}>
-                  <span className={styles.stepIcon}>
-                    <Icon size={19} />
-                  </span>
-                  <div>
-                    <h3 className={styles.stepTitle}>
-                      <span className={styles.stepNum}>{s.n}</span>
-                      {s.title}
-                    </h3>
-                    <p className={styles.stepBody}>{s.body}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-          <aside className={styles.howQuote}>
-            <FoxSeal size={20} className={styles.howQuoteSeal} />
-            <p className={styles.howQuoteLead}>{HOW_QUOTE.lead}</p>
-            <p className={styles.howQuoteBody}>{HOW_QUOTE.body}</p>
-          </aside>
+        <div className={styles.howBand}>
+          <span className={styles.bandEyebrow} id="how-title">
+            How It Works
+          </span>
+          <div className={styles.howGrid}>
+            <ol className={styles.steps}>
+              {HOW_STEPS.map((s, idx) => {
+                const Icon = MICRO_ICON[s.icon as keyof typeof MICRO_ICON];
+                return (
+                  <li key={s.n} className={styles.step}>
+                    <span className={styles.stepIcon}>
+                      <Icon size={19} />
+                    </span>
+                    <div>
+                      <h3 className={styles.stepTitle}>
+                        <span className={styles.stepNum}>{s.n}</span>
+                        {s.title}
+                      </h3>
+                      <p className={styles.stepBody}>{s.body}</p>
+                    </div>
+                    {idx < HOW_STEPS.length - 1 ? (
+                      <IconArrow size={16} className={styles.stepArrow} />
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+            <aside className={styles.howQuote}>
+              <FoxSeal size={20} className={styles.howQuoteSeal} />
+              <p className={styles.howQuoteLead}>{HOW_QUOTE.lead}</p>
+              <p className={styles.howQuoteBody}>{HOW_QUOTE.body}</p>
+            </aside>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-/* ------------------------------- mid band ------------------------------- */
+/* ---------------- lower band: 3 columns + integrated pricing ---------------- */
 
 function ShieldGraphic() {
   return (
     <svg
       className={styles.shieldSvg}
-      width="132"
-      height="148"
+      width="100"
+      height="112"
       viewBox="0 0 150 168"
       fill="none"
       aria-hidden="true"
@@ -94,7 +99,6 @@ function ShieldGraphic() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M104 60V80M94 70h20" stroke="rgba(232,161,61,0.0)" />
       <path
         d="M100 84l6-12 6 12"
         stroke="#E8A13D"
@@ -108,9 +112,46 @@ function ShieldGraphic() {
   );
 }
 
-export function MidBandSection() {
+function PricingColumn() {
   return (
-    <section className={styles.section} aria-label="Why RangeClarity">
+    <div className={`${styles.midCol} ${styles.pricingCol}`} id="pricing">
+      <div className={styles.planDuo}>
+        {PRICING.plans.map((plan) => (
+          <article key={plan.id} className={`${styles.plan} ${plan.popular ? styles.planPopular : ""}`}>
+            {plan.popular ? <span className={styles.popularTag}>Most Popular</span> : null}
+            <h3 className={styles.planKicker}>{plan.kicker}</h3>
+            <ul className={styles.planFeatures}>
+              {plan.features.map((f) => (
+                <li key={f}>
+                  <IconCheck size={12} className={styles.checkIcon} />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <p className={styles.planPrice}>
+              <span className={styles.priceNum}>{plan.price}</span>
+              <span className={styles.priceCadence}>{plan.cadence}</span>
+            </p>
+            <Link className={`${styles.btn} ${styles.btnPrimary} ${styles.btnXs}`} href={plan.href}>
+              {plan.cta}
+            </Link>
+            <span className={styles.planMicro}>{plan.micro}</span>
+          </article>
+        ))}
+      </div>
+      <p className={styles.pricingNote}>
+        {PRICING.accessNote}
+        <br />
+        {PRICING.freeNote.pre} <Link href={PRICING.freeNote.href}>{PRICING.freeNote.label}</Link>{" "}
+        {PRICING.freeNote.post}
+      </p>
+    </div>
+  );
+}
+
+export function LowerBandSection() {
+  return (
+    <section className={styles.section} aria-label="Why RangeClarity, membership, examples and pricing">
       <div className={styles.container}>
         <div className={styles.midBand}>
           <div className={styles.midCol}>
@@ -122,7 +163,7 @@ export function MidBandSection() {
             <ul className={styles.xList}>
               {FALSE_CONFIDENCE.items.map((item) => (
                 <li key={item}>
-                  <IconX size={15} className={styles.xIcon} />
+                  <IconX size={14} className={styles.xIcon} />
                   {item}
                 </li>
               ))}
@@ -139,8 +180,11 @@ export function MidBandSection() {
               <ul className={styles.checkList}>
                 {MEMBERS.items.map((item) => (
                   <li key={item.text}>
-                    <IconCheck size={13} className={styles.checkIcon} />
-                    {item.text}
+                    <IconCheck size={12} className={styles.checkIcon} />
+                    <span className={styles.memberText}>
+                      {item.text}
+                      {item.tag ? <span className={styles.soonTag}>{item.tag}</span> : null}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -177,58 +221,9 @@ export function MidBandSection() {
               {EXAMPLES.moreLabel} <IconArrow size={13} />
             </Link>
           </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
-/* -------------------------------- pricing -------------------------------- */
-
-export function PricingSection() {
-  return (
-    <section id="pricing" className={`${styles.section} ${styles.sectionBand}`} aria-labelledby="pricing-title">
-      <div className={styles.container}>
-        <div className={styles.pricingHead}>
-          <span className={styles.pricingEyebrow} id="pricing-title">
-            {PRICING.eyebrow}
-          </span>
+          <PricingColumn />
         </div>
-        <div className={styles.planGrid}>
-          {PRICING.plans.map((plan) => (
-            <article key={plan.id} className={`${styles.plan} ${plan.popular ? styles.planPopular : ""}`}>
-              {plan.popular ? <span className={styles.popularTag}>Most Popular</span> : null}
-              <div className={styles.planLeft}>
-                <h3 className={styles.planKicker}>{plan.kicker}</h3>
-                <p className={styles.planBlurb}>{plan.blurb}</p>
-                <p className={styles.planPrice}>
-                  <span className={styles.priceNum}>{plan.price}</span>
-                  <span className={styles.priceCadence}>{plan.cadence}</span>
-                </p>
-                <div className={styles.planCtaWrap}>
-                  <Link className={`${styles.btn} ${styles.btnPrimary} ${styles.btnSm}`} href={plan.href}>
-                    {plan.cta}
-                  </Link>
-                  <span className={styles.planMicro}>Manual TradingView access · 24–48h</span>
-                </div>
-              </div>
-              <ul className={styles.planFeatures}>
-                {plan.features.map((f) => (
-                  <li key={f}>
-                    <IconCheck size={13} className={styles.checkIcon} />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-        <p className={styles.pricingFoot}>
-          {PRICING.microcopy}
-          <br />
-          {PRICING.freeNote.pre} <Link href={PRICING.freeNote.href}>{PRICING.freeNote.label}</Link>{" "}
-          {PRICING.freeNote.post}
-        </p>
       </div>
     </section>
   );
@@ -267,7 +262,7 @@ export function SiteFooter() {
   return (
     <footer className={styles.footer}>
       <div className={styles.container}>
-        <div className={styles.trustRow}>
+        <div className={styles.trustBand}>
           {FOOTER_TRUST.map((t) => {
             const Icon = TRUST_ICON[t.icon as keyof typeof TRUST_ICON];
             return (

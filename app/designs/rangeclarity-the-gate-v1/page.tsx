@@ -3,7 +3,7 @@ import styles from "./theGate.module.css";
 import { fontClasses } from "./fonts";
 import SiteHeader from "./components/SiteHeader";
 import HeroSection from "./components/HeroSection";
-import { FAQSection, HowItWorksSection, MidBandSection, PricingSection, SiteFooter } from "./components/Sections";
+import { FAQSection, HowItWorksSection, LowerBandSection, SiteFooter } from "./components/Sections";
 
 /**
  * /designs/rangeclarity-the-gate-v1
@@ -27,8 +27,7 @@ export default function TheGateV1Page() {
       <SiteHeader />
       <HeroSection />
       <HowItWorksSection />
-      <MidBandSection />
-      <PricingSection />
+      <LowerBandSection />
       <FAQSection />
       <SiteFooter />
     </main>

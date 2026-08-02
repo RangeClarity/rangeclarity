@@ -181,6 +181,14 @@ export function IconClose(p: P) {
   );
 }
 
+export function IconFilter(p: P) {
+  return (
+    <Base {...p}>
+      <path d="M3 5h14L12.2 10.6v4.6l-4.4 2v-6.6Z" />
+    </Base>
+  );
+}
+
 export function IconMenu(p: P) {
   return (
     <Base {...p}>

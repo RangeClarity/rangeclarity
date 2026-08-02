@@ -77,3 +77,21 @@ GitHub (`rangeclarity-git-redesign-homepage-mockup-1to1-*.vercel.app`).
 - CTA wording if a real 7-day trial is ever configured (`PRIMARY_CTA_LABEL` in `data.ts`).
 - "Powerful Edge" eyebrow retention (CLAIM_REVIEW #1).
 - Whether to also update `/beta` funnel visuals to the new type/tokens (out of scope here).
+
+---
+
+## v2 addendum — corrected-mockup refinement (same branch)
+
+Second sprint applied the founder's corrected v2 mockup as the design contract:
+de-scored product language (verdicts only), scan table with SYMBOL/TIMEFRAME/VERDICT
+headers + sort (timeframe/verdict) + verdict filter, larger chart with honest TF-aware
+date axis and colored structure dots, currency selector (USD/EUR/GBP illustrative
+conversion), banded page composition (hero band · How band · 4-column lower band with
+integrated CORE/PRO pricing · trust band), Log in + trial-first CTAs per contract, and
+`design/rangeclarity-final-v1/DESIGN_SYSTEM.md`.
+
+Verification (production build): lint ✓ typecheck ✓ build ✓ · desktop e2e **32/32** ✓
+(flow + home specs updated to contract labels) · interaction sweep **16/16** ✓ (adds
+currency-select, sort-filter) · axe WCAG 2.1 AA **0 violations** (desktop + mobile) ·
+responsive validated 1448/1280/768/390. See CLAIM_REVIEW v2 addendum for the
+Lemon Squeezy launch dependency before promoting to production.

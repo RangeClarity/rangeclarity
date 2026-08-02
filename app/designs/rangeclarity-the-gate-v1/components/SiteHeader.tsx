@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import FoxSeal from "@/app/_components/FoxSeal";
 import styles from "../theGate.module.css";
-import { LINKS, NAV_ITEMS, PRIMARY_CTA_LABEL, RESOURCE_LINKS } from "../data";
+import { LINKS, LOGIN_LABEL, NAV_ITEMS, PRIMARY_CTA_LABEL, RESOURCE_LINKS } from "../data";
 import { IconChevron, IconClose, IconMenu } from "./icons";
 
 export default function SiteHeader() {
@@ -86,7 +86,7 @@ export default function SiteHeader() {
             className={`${styles.btn} ${styles.btnGhost} ${styles.btnSm} ${styles.headerGhost}`}
             href={LINKS.memberAccess}
           >
-            Member Access
+            {LOGIN_LABEL}
           </Link>
           <Link className={`${styles.btn} ${styles.btnPrimary} ${styles.btnSm}`} href={LINKS.primaryCta}>
             {PRIMARY_CTA_LABEL}
@@ -121,7 +121,7 @@ export default function SiteHeader() {
             </Link>
           ))}
           <Link className={styles.mobileNavSub} href={LINKS.memberAccess} onClick={() => setMenuOpen(false)}>
-            Member Access
+            {LOGIN_LABEL}
           </Link>
           <Link
             className={`${styles.btn} ${styles.btnPrimary} ${styles.btnMd} ${styles.mobileNavCta}`}

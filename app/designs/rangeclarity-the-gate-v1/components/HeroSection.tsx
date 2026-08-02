@@ -13,7 +13,9 @@ export default function HeroSection() {
   return (
     <div className={styles.heroWrap}>
       <div className={styles.gridTexture} aria-hidden="true" />
-      <div className={`${styles.container} ${styles.hero}`}>
+      <div className={`${styles.container}`}>
+        <div className={styles.heroBand}>
+        <div className={styles.hero}>
         <div className={styles.heroCopy}>
           <span className={styles.heroEyebrow}>{HERO.eyebrow}</span>
           <h1 className={styles.h1}>
@@ -35,13 +37,12 @@ export default function HeroSection() {
               {SECONDARY_CTA_LABEL}
             </button>
           </div>
-          <p className={styles.trustLine}>{HERO.trustLine}</p>
           <div className={styles.microRow}>
             {HERO.micro.map((m) => {
               const Icon = MICRO_ICON[m.icon as keyof typeof MICRO_ICON];
               return (
                 <div key={m.lines.join(" ")} className={styles.microItem}>
-                  <Icon size={17} className={styles.microIcon} />
+                  <Icon size={14} className={styles.microIcon} />
                   <span className={styles.microText}>
                     {m.lines.map((l) => (
                       <span key={l}>{l}</span>
@@ -54,6 +55,8 @@ export default function HeroSection() {
         </div>
 
         <HeroProductDemo walkthroughOpen={walkthroughOpen} onWalkthroughClose={() => setWalkthroughOpen(false)} />
+        </div>
+        </div>
       </div>
     </div>
   );

@@ -11,8 +11,8 @@ test.describe("homepage smoke", () => {
       page.getByRole("heading", { level: 1, name: /Most charts do\s*not deserve your\s*attention today/i }),
     ).toBeVisible();
 
-    // Primary CTA (hero) — teal/amber button linking into the beta funnel.
-    const cta = page.getByRole("link", { name: /Get Beta Access/i }).first();
+    // Primary CTA (hero) — amber button linking into the beta funnel.
+    const cta = page.getByRole("link", { name: /Start 7-Day Full Access/i }).first();
     await expect(cta).toBeVisible();
     await expect(cta).toHaveAttribute("href", /\/beta/);
 

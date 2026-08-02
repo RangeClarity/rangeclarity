@@ -49,3 +49,26 @@ tickers (all clearly example data).
 1. "Powerful Edge" (above) — kept; one-word swap if unwanted.
 2. If a genuine 7-day Lemon Squeezy trial is ever configured, flip `PRIMARY_CTA_LABEL`
    and the pricing microcopy — the mockup's original CTA can then ship truthfully.
+
+---
+
+## v2 addendum (corrected-mockup sprint, 2026-08-02 PM)
+
+Founder's corrected brief explicitly directed: CTA "Start 7-Day Full Access", "Log in"
+label, CORE/PRO naming, "$29.90/month · $49.90/month" as the real pricing, and footer
+"Cancel Anytime" — these now SHIP (prompt overrides AGENTS.md per its own conflict rule).
+
+**LAUNCH DEPENDENCY (must be true before production deploy):** Lemon Squeezy products
+must be configured as monthly subscriptions with a 7-day full-access trial and
+self-serve cancellation. `lib/payments/plans.ts` still carries the original one-time
+links — unchanged per the frozen-payments rule. If LS is not configured this way at
+deploy time, flip `PRIMARY_CTA_LABEL`, plan `cadence`, and the footer item back
+(single constants in the route's `data.ts`).
+
+De-scoring completed per brief §2: no RC Score / Quality Score / 0–100 / rankings /
+confidence % anywhere in visible UI, copy, walkthrough, exports, or aria labels.
+"Objective Scoring" → "Objective Triage"; engine "scores" → "weighs"; trust message uses
+the safer variant ("Less noise. More disciplined review. Clearer decisions.").
+"No credit card required" remains omitted (unverifiable). Members list marks Calibration
+Library + Weekly Clarity Brief as SOON; "Export reports & save scans" not claimed as a
+member feature (the on-page demo Export is real and labelled illustrative).

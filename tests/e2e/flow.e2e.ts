@@ -4,8 +4,8 @@ test.describe("homepage → beta CTA flow", () => {
   test("Get Beta Access lands on the beta access desk", async ({ page }) => {
     await page.goto("/");
 
-    // Click the hero primary CTA (first visible "Get Beta Access").
-    await page.getByRole("link", { name: /Get Beta Access/i }).first().click();
+    // Click the hero primary CTA.
+    await page.getByRole("link", { name: /Start 7-Day Full Access/i }).first().click();
     await expect(page).toHaveURL(/\/beta/);
 
     // The access desk renders pricing paths and the intake form.

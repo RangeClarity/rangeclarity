@@ -1,8 +1,10 @@
-import { ema, genSeries, type Instrument } from "../data";
+import { DEMO_AS_OF, TF_MINUTES, ema, genSeries, type Instrument } from "../data";
 
 /**
  * Code-native candlestick rendering of the deterministic demo series.
- * Pure SVG plot + HTML price axis (so text never distorts), no chart library.
+ * Pure SVG plot + HTML price/date axes (text never distorts), no chart library.
+ * v2 contract: bigger clean chart, channel lines, MA ribbon, date axis,
+ * sparse colored volume/structure dots. No indicator clutter, no scores.
  */
 export default function ProductChart({
   inst,
@@ -10,17 +12,19 @@ export default function ProductChart({
   showRibbon = true,
   height = "100%",
   compact = false,
+  currencyRate = 1,
 }: {
   inst: Instrument;
   showChannel?: boolean;
   showRibbon?: boolean;
   height?: number | string;
   compact?: boolean;
+  currencyRate?: number;
 }) {
   const W = 600;
   const H = 320;
   const PAD_T = 10;
-  const PAD_B = 26;
+  const PAD_B = 24;
   const plotH = H - PAD_T - PAD_B;
 
   const candles = genSeries(inst, compact ? 42 : 64);
@@ -36,7 +40,7 @@ export default function ProductChart({
   const y = (p: number) => PAD_T + (1 - (p - min) / span) * plotH;
   const cw = Math.max(3, (W / n) * 0.55);
 
-  /* linear-regression trend channel */
+  /* linear-regression trend channel (p88 residual so lines hug price) */
   const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length;
   const xs = closes.map((_, i) => i);
   const mx = mean(xs);
@@ -60,27 +64,46 @@ export default function ProductChart({
       .join(" L ")} Z`;
   const fastPath = `M ${fast.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" L ")}`;
 
-  /* axis levels (HTML side rail) */
+  /* price axis levels (HTML side rail) */
   const levels: { p: number; f: number }[] = [];
   for (let k = 0; k <= 5; k++) {
     const p = max - (span * k) / 5;
     levels.push({ p, f: (y(p) / H) * 100 });
   }
   const fmt = (p: number) =>
-    p.toLocaleString("en-US", {
+    (p * currencyRate).toLocaleString("en-US", {
       minimumFractionDigits: inst.decimals,
       maximumFractionDigits: inst.decimals,
     });
 
   const lastF = (y(candles[n - 1].c) / H) * 100;
 
+  /* honest TF-aware date axis: 4 ticks ending at the demo "as of" date */
+  const stepMin = TF_MINUTES[inst.tf] ?? 60;
+  const tickIdx = [0.01, 0.34, 0.67, 0.99].map((f) => Math.round(f * (n - 1)));
+  const dateFor = (i: number) => {
+    const minutesBack = (n - 1 - i) * stepMin;
+    const d = new Date(DEMO_AS_OF.getTime() - minutesBack * 60_000);
+    if (stepMin >= 1440) {
+      return d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+    }
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  };
+
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 56px", height }}>
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "minmax(0,1fr) 56px",
+        gridTemplateRows: "minmax(0,1fr) auto",
+        height,
+      }}
+    >
       <svg
         viewBox={`0 0 ${W} ${H}`}
         style={{ width: "100%", height: "100%", display: "block" }}
         role="img"
-        aria-label={`Illustrative ${inst.sym} ${inst.tf} chart — ${inst.state} attention state. Example data, not live market analysis.`}
+        aria-label={`Illustrative ${inst.sym} ${inst.tf} chart — ${inst.state} verdict. Example data, not live market analysis.`}
         preserveAspectRatio="none"
       >
         {/* grid */}
@@ -137,17 +160,24 @@ export default function ProductChart({
           vectorEffect="non-scaling-stroke"
         />
 
-        {/* volume dots */}
-        <g fill="#E8A13D">
+        {/* sparse volume / structure-event dots (colored, v2) */}
+        <g>
           {candles.map((c, i) =>
             c.v > 0.82 ? (
-              <circle key={i} cx={x(i)} cy={H - 10} r={2.2 + c.v * 2.6} opacity={0.3 + Math.min(0.5, c.v * 0.3)} />
+              <circle
+                key={i}
+                cx={x(i)}
+                cy={H - 9}
+                r={2.1 + c.v * 2.4}
+                fill={c.c >= c.o && c.v > 1.12 ? "#2F9E6A" : "#E8A13D"}
+                opacity={0.3 + Math.min(0.48, c.v * 0.28)}
+              />
             ) : null,
           )}
         </g>
       </svg>
 
-      {/* HTML axis rail — crisp mono text at any width */}
+      {/* HTML price-axis rail — crisp mono text at any width */}
       <div
         aria-hidden="true"
         style={{
@@ -194,6 +224,27 @@ export default function ProductChart({
           {fmt(inst.last)}
         </span>
       </div>
+
+      {/* date axis */}
+      {!compact ? (
+        <div
+          aria-hidden="true"
+          style={{
+            gridColumn: "1 / 2",
+            display: "flex",
+            justifyContent: "space-between",
+            padding: "3px 8% 0",
+            fontFamily: "var(--font-mono), Consolas, monospace",
+            fontSize: 8.5,
+            letterSpacing: "0.04em",
+            color: "#86827A",
+          }}
+        >
+          {tickIdx.map((i) => (
+            <span key={i}>{dateFor(i)}</span>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -246,27 +297,19 @@ export function MiniCandles({
   );
 }
 
-/** Tiny closes-only sparkline for scan rows + example cards. */
+/** Tiny closes-only sparkline for scan rows. */
 export function Sparkline({
   inst,
   color,
   width = 38,
   height = 20,
 }: {
-  inst: Pick<Instrument, "seed" | "character" | "low" | "high" | "last" | "decimals"> & {
-    sym?: string;
-    tf?: string;
-    state?: string;
-    score?: number;
-    weakestLens?: string;
-    phase?: string;
-    note?: string;
-  };
+  inst: Instrument;
   color: string;
   width?: number;
   height?: number;
 }) {
-  const candles = genSeries(inst as Instrument, 30);
+  const candles = genSeries(inst, 30);
   const closes = candles.map((c) => c.c);
   const mn = Math.min(...closes);
   const mxx = Math.max(...closes);
