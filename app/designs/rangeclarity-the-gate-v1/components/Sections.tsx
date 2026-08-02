@@ -132,7 +132,7 @@ function PricingColumn() {
               <span className={styles.priceNum}>{plan.price}</span>
               <span className={styles.priceCadence}>{plan.cadence}</span>
             </p>
-            <Link className={`${styles.btn} ${styles.btnPrimary} ${styles.btnXs}`} href={plan.href}>
+            <Link className={`${styles.btn} ${styles.btnPrimary} ${styles.btnXs}`} href={plan.href} data-analytics={`pricing_cta_${plan.id}`}>
               {plan.cta}
             </Link>
             <span className={styles.planMicro}>{plan.micro}</span>

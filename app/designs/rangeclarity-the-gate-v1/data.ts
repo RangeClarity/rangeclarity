@@ -26,10 +26,21 @@ export const LINKS = {
   x: "https://x.com/GetRangeClarity",
 } as const;
 
-/** Founder-approved v2 contract labels (2026-08-02 corrected mockup + brief §8). */
-export const PRIMARY_CTA_LABEL = "Start 7-Day Full Access";
+/**
+ * COMMERCIAL MODE — centralized release-copy switch (validation sprint §11).
+ * "beta"              = MODE B: current verified truth (manual-fulfilment beta,
+ *                       one-time prices from lib/payments/plans.ts, no trial claims).
+ * "subscription_trial" = MODE A: founder's target copy. FLIP ONLY after Lemon
+ *                       Squeezy is verified as monthly recurring + 7-day trial +
+ *                       self-serve cancellation (see COMMERCIAL_TRUTH_AUDIT.md).
+ */
+export const COMMERCIAL_MODE: "beta" | "subscription_trial" = "beta";
+const MODE_A = COMMERCIAL_MODE === ("subscription_trial" as typeof COMMERCIAL_MODE);
+
+export const PRIMARY_CTA_LABEL = MODE_A ? "Start 7-Day Full Access" : "Get Beta Access";
 export const SECONDARY_CTA_LABEL = "Watch 45-Second Demo";
-export const LOGIN_LABEL = "Log in";
+/** No auth system exists — this routes to the member-access instructions page. */
+export const LOGIN_LABEL = "Member Access";
 
 export const NAV_ITEMS = [
   { label: "The Gate", href: "#gate" },
@@ -182,8 +193,6 @@ export const SESSION = {
   watch: INSTRUMENTS.filter((i) => i.state === "WATCH").length,
   clear: INSTRUMENTS.filter((i) => i.state === "CLEAR").length,
   skipped: INSTRUMENTS.filter((i) => i.state === "SKIP").length,
-  /** est. ~9 min of manual review avoided per filtered chart (illustrative) */
-  minutesSaved: INSTRUMENTS.filter((i) => i.state === "SKIP").length * 9,
 } as const;
 
 /** Demo currency conversion — illustrative fixed rates for the example panel. */
@@ -211,7 +220,7 @@ export const WALKTHROUGH: { title: string; body: string; focus: string; sym?: st
   { title: "Most charts are filtered", body: "SKIP means the structure has not earned attention. Five of ten fall here — that is the point.", focus: "list", sym: "NVDA" },
   { title: "WATCH keeps a reason", body: "Partial clarity with one named unresolved piece. Context to monitor — never a prompt to act.", focus: "chart", sym: "SOLUSD" },
   { title: "CLEAR is rare", body: "One chart passed the strict threshold this session. Some sessions produce none.", focus: "chart", sym: "ETHUSD" },
-  { title: "The Report Card sums it", body: "One verdict per chart, the session's tri-state counts, and the time you did not spend on noise.", focus: "report" },
+  { title: "The Report Card sums it", body: "One verdict per chart, the session's tri-state counts, and the charts you never had to open.", focus: "report" },
 ];
 
 /* ------------------------------- how it works ------------------------------ */
@@ -290,10 +299,10 @@ export const PRICING = {
         "Email support",
       ],
       price: "$29.90",
-      cadence: "/month",
-      cta: "Start 7-Day Full Access",
+      cadence: MODE_A ? "/month" : "one-time beta",
+      cta: MODE_A ? "Start 7-Day Full Access" : "Get Beta Access",
       href: LINKS.primaryCta,
-      micro: "Checkout by Lemon Squeezy",
+      micro: "Hosted checkout · Lemon Squeezy",
       popular: false,
     },
     {
@@ -307,15 +316,16 @@ export const PRICING = {
         "Deeper setup guidance",
       ],
       price: "$49.90",
-      cadence: "/month",
-      cta: "Start 7-Day Full Access",
+      cadence: MODE_A ? "/month" : "one-time beta",
+      cta: MODE_A ? "Start 7-Day Full Access" : "Get Extended Beta",
       href: LINKS.extendedCta,
-      micro: "Checkout by Lemon Squeezy",
+      micro: "Hosted checkout · Lemon Squeezy",
       popular: true,
     },
   ],
-  accessNote:
-    "7-day full access first · TradingView access is granted manually after payment confirmation and review (typically 24–48h during beta).",
+  accessNote: MODE_A
+    ? "7-day full access first · TradingView access is granted manually after payment confirmation and review (typically 24–48h during beta)."
+    : "TradingView access is granted manually after payment confirmation and review (typically 24–48h during beta).",
   freeNote: { pre: "Not ready yet?", label: "See Free Preview", href: LINKS.freePreview, post: "— preview notes, sample Report Cards and product updates." },
 } as const;
 
@@ -337,6 +347,10 @@ export const FAQS = [
   {
     q: "Does RangeClarity show scores?",
     a: "No. The visible product language is three verdicts — SKIP, WATCH, CLEAR — with the weakest lens named. No 0–100 scores, rankings, or confidence percentages.",
+  },
+  {
+    q: "How is access billed right now?",
+    a: "Current beta access is a one-time purchase ($29.90 Core / $49.90 Pro) through a hosted Lemon Squeezy checkout, fulfilled manually. If billing ever changes to a subscription, this page and checkout will state it explicitly first.",
   },
   {
     q: "What differs between Core and Pro?",
@@ -362,7 +376,7 @@ export const FOOTER_TRUST = [
   { icon: "traders", text: "Built by Traders, for Traders" },
   { icon: "data", text: "Data-Driven & Objective" },
   { icon: "privacy", text: "Privacy First. No Data Selling" },
-  { icon: "nosignals", text: "Cancel Anytime" },
+  { icon: "nosignals", text: MODE_A ? "Cancel Anytime" : "No Signals. No Predictions." },
 ] as const;
 
 export const FOOTER_LEGAL = [

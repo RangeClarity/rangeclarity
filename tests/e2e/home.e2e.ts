@@ -12,7 +12,7 @@ test.describe("homepage smoke", () => {
     ).toBeVisible();
 
     // Primary CTA (hero) — amber button linking into the beta funnel.
-    const cta = page.getByRole("link", { name: /Start 7-Day Full Access/i }).first();
+    const cta = page.getByRole("link", { name: /Start 7-Day Full Access|Get Beta Access/i }).first();
     await expect(cta).toBeVisible();
     await expect(cta).toHaveAttribute("href", /\/beta/);
 

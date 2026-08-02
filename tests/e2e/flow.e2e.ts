@@ -5,7 +5,7 @@ test.describe("homepage → beta CTA flow", () => {
     await page.goto("/");
 
     // Click the hero primary CTA.
-    await page.getByRole("link", { name: /Start 7-Day Full Access/i }).first().click();
+    await page.getByRole("link", { name: /Start 7-Day Full Access|Get Beta Access/i }).first().click();
     await expect(page).toHaveURL(/\/beta/);
 
     // The access desk renders pricing paths and the intake form.

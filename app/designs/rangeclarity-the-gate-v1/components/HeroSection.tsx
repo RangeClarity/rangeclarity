@@ -25,13 +25,13 @@ export default function HeroSection() {
           </h1>
           <p className={styles.heroLead}>{HERO.lead}</p>
           <div className={styles.ctaRow}>
-            <Link className={`${styles.btn} ${styles.btnPrimary} ${styles.btnMd}`} href={LINKS.primaryCta}>
+            <Link className={`${styles.btn} ${styles.btnPrimary} ${styles.btnMd}`} href={LINKS.primaryCta} data-analytics="hero_primary_cta">
               {PRIMARY_CTA_LABEL}
             </Link>
             <button
               type="button"
               className={`${styles.btn} ${styles.btnGhost} ${styles.btnMd}`}
-              onClick={() => setWalkthroughOpen(true)}
+              onClick={() => setWalkthroughOpen(true)} data-analytics="hero_demo_cta"
             >
               <IconPlay size={15} className={styles.secondaryPlay} />
               {SECONDARY_CTA_LABEL}

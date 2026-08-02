@@ -130,9 +130,9 @@ function ReportCard({
       </div>
       <div className={styles.timeBlock}>
         <div className={styles.timeLeft}>
-          <span className={styles.blockLbl}>Time Saved</span>
-          <span className={styles.timeVal}>~{SESSION.minutesSaved} min</span>
-          <span className={styles.timeSub}>vs. full manual review</span>
+          <span className={styles.blockLbl}>First Pass</span>
+          <span className={styles.timeVal}>{SESSION.skipped} of {SESSION.scanned} filtered</span>
+          <span className={styles.timeSub}>Less time on charts that fail the first pass</span>
         </div>
       </div>
       <div className={styles.weakestMini}>
@@ -215,7 +215,7 @@ function WalkthroughModal({ onClose }: { onClose: () => void }) {
                   className={styles.chip}
                   style={{ color: "#E8A13D", borderColor: "rgba(232,161,61,0.36)", background: "rgba(232,161,61,0.1)" }}
                 >
-                  ~{SESSION.minutesSaved} MIN SAVED
+                  {SESSION.skipped}/{SESSION.scanned} FILTERED
                 </span>
               </div>
             ) : (

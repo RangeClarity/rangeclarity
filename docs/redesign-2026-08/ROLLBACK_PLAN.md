@@ -39,3 +39,9 @@ returns the tree byte-identical to the base.
 No changes to: payments (`lib/payments/**`), API routes, stores, email, env, database,
 Pine, package.json/lock. Fonts are committed assets inside the design route folder.
 Worst-case failure mode of the new homepage is visual only.
+
+## v3 addendum (validation sprint)
+Commercial-mode rollback is copy-only: `COMMERCIAL_MODE` in the route's `data.ts` is the
+single switch between beta truth (active) and subscription+trial copy — no page
+duplication, no payment-code involvement. Full-page rollback unchanged (one-line
+`app/page.tsx` revert or Vercel Instant Rollback to dpl_75vDAuA7…).
