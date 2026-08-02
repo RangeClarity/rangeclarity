@@ -17,7 +17,7 @@ import { MiniCandles } from "./ProductChart";
 import { IconArrow, IconCheck, IconChevron, IconX, MICRO_ICON, TRUST_ICON } from "./icons";
 
 const STATE_COLOR: Record<GateState, string> = {
-  SKIP: "#C6564A",
+  SKIP: "#CD5F52",
   WATCH: "#E8A13D",
   CLEAR: "#4CA06C",
 };

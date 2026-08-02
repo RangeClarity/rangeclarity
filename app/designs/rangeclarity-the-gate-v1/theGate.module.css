@@ -13,19 +13,19 @@
   --ink: #0b0c0f;
   --fg: #f2f1ec;
   --dim: #a6a29a;
-  --faint: #7a766e;
+  --faint: #86827a;
   --line: rgba(242, 241, 236, 0.1);
   --line-strong: rgba(242, 241, 236, 0.17);
   --amber: #e8a13d;
   --amber-bright: #f4b458;
   --amber-deep: #8a5f1f;
   --amber-ink: #221604;
-  --skip: #c6564a;
+  --skip: #cd5f52;
   --skip-bg: #8f3d34;
   --skip-border: #a85448;
   --watch: #e8a13d;
-  --watch-bg: #a06f24;
-  --watch-border: #c08a34;
+  --watch-bg: #8a5e1d;
+  --watch-border: #b58230;
   --clear: #4ca06c;
   --clear-bg: #35754e;
   --clear-border: #4a8f64;
@@ -473,6 +473,8 @@
 }
 .scanRow {
   display: grid;
+  color: var(--fg);
+  font: inherit;
   grid-template-columns: 34px minmax(0, 1fr) auto 25px;
   align-items: center;
   gap: 7px;

@@ -154,7 +154,7 @@ export default function ProductChart({
           position: "relative",
           fontFamily: "var(--font-mono), Consolas, monospace",
           fontSize: 9,
-          color: "#7A766E",
+          color: "#86827A",
           borderLeft: "1px solid rgba(242,241,236,0.07)",
         }}
       >
