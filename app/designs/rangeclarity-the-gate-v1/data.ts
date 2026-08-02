@@ -210,7 +210,7 @@ export const LEGEND = [
 ] as const;
 
 export const DEMO_DISCLOSURE =
-  "Illustrative example data — not live market analysis. Attention context only, never trade instructions.";
+  "Interactive product preview using illustrative chart data — not live market scanning. The purchased indicator runs on your own TradingView charts. Attention context only, never trade instructions.";
 
 /* ----------------------------- 45s walkthrough ----------------------------- */
 

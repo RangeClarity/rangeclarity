@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import styles from "./theGate.module.css";
 import { fontClasses } from "./fonts";
+import Analytics from "./components/Analytics";
 import SiteHeader from "./components/SiteHeader";
 import HeroSection from "./components/HeroSection";
 import { FAQSection, HowItWorksSection, LowerBandSection, SiteFooter } from "./components/Sections";
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
 export default function TheGateV1Page() {
   return (
     <main className={`${styles.page} ${fontClasses}`}>
+      <Analytics />
       <SiteHeader />
       <HeroSection />
       <HowItWorksSection />

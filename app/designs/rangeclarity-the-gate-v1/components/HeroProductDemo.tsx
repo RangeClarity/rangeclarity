@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "../theGate.module.css";
+import { track } from "@/lib/analytics";
 import {
   CURRENCIES,
   DEMO_DISCLOSURE,
@@ -185,6 +186,10 @@ function WalkthroughModal({ onClose }: { onClose: () => void }) {
 
   const inst = current.sym ? INSTRUMENTS.find((i) => i.sym === current.sym) : undefined;
 
+  useEffect(() => {
+    if (step === total - 1) track("hero_demo_complete");
+  }, [step, total]);
+
   return (
     <div
       className={styles.modalOverlay}
@@ -355,6 +360,7 @@ export default function HeroProductDemo({
   }, [scannedAt, now]);
 
   const onRescan = useCallback(() => {
+    track("rescan_demo");
     setRescanning(true);
     setTimeout(() => {
       setRescanning(false);
@@ -367,6 +373,7 @@ export default function HeroProductDemo({
     try {
       await navigator.clipboard.writeText(typeof window !== "undefined" ? window.location.href : "https://rangeclarity.com/");
       setCopied(true);
+      track("share_demo");
       setTimeout(() => setCopied(false), 1600);
     } catch {
       /* clipboard unavailable — no-op */
@@ -386,9 +393,11 @@ export default function HeroProductDemo({
     a.download = "rangeclarity-example-session.json";
     a.click();
     URL.revokeObjectURL(url);
+    track("export_demo");
   }, []);
 
   const toggleSort = (key: SortKey) => {
+    track("product_demo_sort", { key });
     if (sortKey === key) {
       if (sortAsc) setSortAsc(false);
       else {
@@ -412,7 +421,10 @@ export default function HeroProductDemo({
               role="tab"
               aria-selected={tab === t}
               className={`${styles.demoTab} ${tab === t ? styles.demoTabActive : ""}`}
-              onClick={() => setTab(t)}
+              onClick={() => {
+                setTab(t);
+                track("product_demo_tab_change", { tab: t });
+              }}
             >
               {t}
             </button>
@@ -448,6 +460,7 @@ export default function HeroProductDemo({
                     onClick={() => {
                       setCurrency(c.code);
                       setCurrencyOpen(false);
+                      track("currency_change", { code: c.code });
                     }}
                   >
                     {c.code}
@@ -505,12 +518,13 @@ export default function HeroProductDemo({
                           role="checkbox"
                           aria-checked={verdictFilter[s]}
                           className={`${styles.popItem} ${verdictFilter[s] ? styles.popItemActive : ""}`}
-                          onClick={() =>
+                          onClick={() => {
                             setVerdictFilter((f) => {
                               const next = { ...f, [s]: !f[s] };
                               return Object.values(next).some(Boolean) ? next : f;
-                            })
-                          }
+                            });
+                            track("product_demo_filter", { verdict: s });
+                          }}
                         >
                           <span style={{ color: STATE_COLOR[s] }}>{s}</span>
                         </button>
@@ -526,7 +540,10 @@ export default function HeroProductDemo({
                       type="button"
                       className={`${styles.scanRow} ${inst.sym === selectedSym ? styles.scanRowActive : ""}`}
                       aria-pressed={inst.sym === selectedSym}
-                      onClick={() => setSelectedSym(inst.sym)}
+                      onClick={() => {
+                        setSelectedSym(inst.sym);
+                        track("product_demo_row_select", { fixture: inst.sym });
+                      }}
                     >
                       <span className={styles.spark}>
                         <Sparkline inst={inst} color="#8E8B84" />
