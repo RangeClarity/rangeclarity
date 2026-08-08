@@ -1,0 +1,312 @@
+/* ============================================================
+   RangeClarity — premium-landing-v7 design system (scoped)
+   Warm light foundation. Single shared module for the whole route,
+   so classes are reused, never duplicated. All tokens live on .page
+   so nothing here leaks into globals.css or other /designs routes.
+   ============================================================ */
+
+.page {
+  /* ---- palette (warm light) ---- */
+  --ivory: #fbf8f2;
+  --cream: #f5efe3;
+  --surface: #ffffff;
+  --surface-warm: #fffdf9;
+  --ink: #1c2436; /* deep navy/graphite text */
+  --ink-soft: #414a5e;
+  --ink-faint: #6b7386;
+  --line: #ece5d8; /* faint warm gray border */
+  --line-strong: #ddd4c3;
+
+  --orange: #e8712d; /* primary action — living orange */
+  --orange-ink: #ffffff;
+  --orange-soft: #fbe7d6;
+  --teal: #1f9e94; /* context accent */
+  --teal-soft: #dcf1ee;
+
+  --clear: #2f7d54; /* restrained forest green */
+  --clear-soft: #e0efe5;
+  --watch: #c2892b; /* warm ochre */
+  --watch-soft: #f6ecd6;
+  --skip: #9aa0ab; /* soft stone gray */
+  --skip-soft: #eef0f2;
+
+  --field-teal: rgba(31, 158, 148, 0.06);
+  --field-orange: rgba(232, 113, 45, 0.06);
+
+  /* ---- typography ---- */
+  --font-display: var(--font-display), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, Menlo, Consolas, monospace;
+
+  /* ---- spacing scale (8px base) ---- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+
+  /* ---- radii / borders / elevation ---- */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 26px;
+  --r-pill: 999px;
+  --border: 1px solid var(--line);
+  --shadow-sm: 0 1px 2px rgba(28, 36, 54, 0.04),
+    0 2px 8px rgba(28, 36, 54, 0.04);
+  --shadow-md: 0 2px 6px rgba(28, 36, 54, 0.05),
+    0 12px 32px rgba(28, 36, 54, 0.08);
+  --shadow-lg: 0 8px 24px rgba(28, 36, 54, 0.08),
+    0 24px 64px rgba(28, 36, 54, 0.1);
+
+  /* ---- motion tokens ---- */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 140ms;
+  --dur-2: 240ms;
+  --dur-3: 420ms;
+  --dur-4: 640ms;
+
+  --maxw: 1120px;
+
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+.page *,
+.page *::before,
+.page *::after {
+  box-sizing: border-box;
+}
+
+/* ---- layout primitives ---- */
+.container {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--s-5);
+}
+
+.section {
+  padding-block: var(--s-9);
+  position: relative;
+}
+.sectionTight {
+  padding-block: var(--s-8);
+}
+
+/* ---- headings / type ---- */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal);
+  font-weight: 500;
+  margin: 0 0 var(--s-3);
+}
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.2vw, 4.3rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 0;
+}
+.h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--s-4);
+}
+.h3 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 1.22rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--s-2);
+}
+.lead {
+  font-size: clamp(1.05rem, 1.6vw, 1.28rem);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin: 0;
+  max-width: 44ch;
+}
+.body {
+  color: var(--ink-soft);
+  margin: 0;
+}
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* section heading block */
+.sectionHead {
+  max-width: 60ch;
+  margin-bottom: var(--s-7);
+}
+.sectionHead.center {
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* ---- buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 15px 24px;
+  border-radius: var(--r-pill);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    transform var(--dur-1) var(--ease),
+    background var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease);
+  white-space: nowrap;
+}
+.btn:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+.btnPrimary {
+  background: var(--orange);
+  color: var(--orange-ink);
+  box-shadow: 0 1px 2px rgba(232, 113, 45, 0.3),
+    0 10px 24px rgba(232, 113, 45, 0.22);
+}
+.btnPrimary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(232, 113, 45, 0.32),
+    0 16px 32px rgba(232, 113, 45, 0.28);
+}
+.btnSecondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-sm);
+}
+.btnSecondary:hover {
+  transform: translateY(-1px);
+  border-color: var(--ink-faint);
+}
+.btnGhost {
+  background: transparent;
+  color: var(--ink-soft);
+  padding-inline: 12px;
+}
+.btnGhost:hover {
+  color: var(--ink);
+}
+
+/* ---- state badges (CLEAR / WATCH / SKIP) ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid transparent;
+}
+.badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.badgeClear {
+  color: var(--clear);
+  background: var(--clear-soft);
+  border-color: rgba(47, 125, 84, 0.22);
+}
+.badgeWatch {
+  color: var(--watch);
+  background: var(--watch-soft);
+  border-color: rgba(194, 137, 43, 0.24);
+}
+.badgeSkip {
+  color: var(--skip);
+  background: var(--skip-soft);
+  border-color: rgba(154, 160, 171, 0.28);
+}
+
+/* ---- panel / card ---- */
+.panel {
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
+}
+.card {
+  background: var(--surface-warm);
+  border: var(--border);
+  border-radius: var(--r-md);
+  padding: var(--s-5);
+}
+
+/* nav link (plain text link in header) */
+.navLink {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding: 6px 2px;
+  border-bottom: 2px solid transparent;
+  transition: color var(--dur-2) var(--ease);
+}
+.navLink:hover {
+  color: var(--ink);
+}
+.navLink:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* soft decorative field wash */
+.wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
