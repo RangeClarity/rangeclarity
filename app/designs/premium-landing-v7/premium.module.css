@@ -580,6 +580,21 @@
 .scanLineWrap {
   position: relative;
 }
+.scanHint {
+  margin-top: var(--s-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--teal);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.scanHint::after {
+  content: "↓";
+  animation: bob 1.8s var(--ease) infinite;
+}
 .resultLine {
   margin-top: var(--s-4);
   padding-top: var(--s-4);

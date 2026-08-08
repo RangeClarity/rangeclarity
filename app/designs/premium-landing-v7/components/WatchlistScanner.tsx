@@ -8,7 +8,6 @@ import {
   type Timeframe,
   type Verdict,
 } from "../data/scanner";
-import { HERO, DISCLAIMER } from "../data/copy";
 import { rcTrack } from "@/lib/analytics";
 import { StateBadge } from "./StateBadge";
 import { Sparkline } from "./Sparkline";
@@ -20,84 +19,126 @@ const TONE: Record<Verdict, "clear" | "watch" | "skip"> = {
   SKIP: "skip",
 };
 
+function clamp01(n: number) {
+  return n < 0 ? 0 : n > 1 ? 1 : n;
+}
+
 /**
- * Watchlist scanner — the hero product demonstration.
- * A single `progress` value (0..1) drives the whole reveal, so the timeline can
- * be advanced by a timer now (auto-run when in view) and bound to scroll in a
- * later phase without changing the render. Reduced-motion jumps to final state.
+ * Watchlist scanner — the hero product demonstration (§8 + §9).
+ *
+ * Motion is SCROLL-LINKED: a single `progress` (0..1) derived from how far the
+ * page has scrolled through a short, fixed "scan range" drives the whole reveal.
+ * - State 1 (top): all neutral, waiting 10.
+ * - Scanning: the line advances as you scroll; rows get a state only after it passes.
+ * - Filtered / Explain: complete near the end of the range; a row can be expanded.
+ * Reverse scrolling naturally reverses the scan. Native scroll only — no hijack,
+ * no sticky trap. rAF-throttled, passive listener, transforms/opacity only (60fps).
+ * prefers-reduced-motion → jump straight to the final state.
  */
 export function WatchlistScanner({ id }: { id?: string }) {
   const [tf, setTf] = useState<Timeframe>("Daily");
   const [progress, setProgress] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const startedRef = useRef(false);
-  const rafRef = useRef(0);
+  const tickingRef = useRef(false);
+  const firedStart = useRef(false);
+  const firedComplete = useRef(false);
+  const scrollPRef = useRef(0);
+  const nudgeRef = useRef(0); // brief auto-reveal on first view; scroll overrides it
 
-  const run = useCallback((tfArg: Timeframe) => {
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const apply = useCallback(() => {
+    const p = Math.max(scrollPRef.current, nudgeRef.current);
+    setProgress(p);
+    if (p > 0.02 && !firedStart.current) {
+      firedStart.current = true;
+      rcTrack("hero_scan_start", { tf });
+    }
+    if (p >= 1 && !firedComplete.current) {
+      firedComplete.current = true;
+      rcTrack("hero_scan_complete", { tf });
+    }
+  }, [tf]);
+
+  const compute = useCallback(() => {
+    tickingRef.current = false;
+    if (typeof window === "undefined") return;
+    const reduce = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     if (reduce) {
-      setProgress(1);
-      rcTrack("hero_scan_complete", { tf: tfArg });
+      scrollPRef.current = 1;
+      nudgeRef.current = 1;
+      apply();
       return;
     }
-    rcTrack("hero_scan_start", { tf: tfArg });
-    const dur = 2400;
-    let start = 0;
-    let lastBucket = -1;
-    const step = (t: number) => {
-      if (!start) start = t;
-      const p = Math.min(1, (t - start) / dur);
-      setProgress(p);
-      const bucket = Math.round(p * SCANNER_ROWS.length);
-      if (bucket !== lastBucket) {
-        lastBucket = bucket;
-        rcTrack("hero_scan_progress", { tf: tfArg, evaluated: String(bucket) });
-      }
-      if (p < 1) rafRef.current = requestAnimationFrame(step);
-      else rcTrack("hero_scan_complete", { tf: tfArg });
-    };
-    cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(step);
-  }, []);
+    // scan range: the first ~0.7 viewport of scrolling completes the scan.
+    const range = Math.min(window.innerHeight * 0.7, 560);
+    scrollPRef.current = clamp01(window.scrollY / range);
+    apply();
+  }, [apply]);
 
   useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting && !startedRef.current) {
-            startedRef.current = true;
-            run(tf);
-          }
-        }
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(rafRef.current);
+    const onScroll = () => {
+      if (!tickingRef.current) {
+        tickingRef.current = true;
+        requestAnimationFrame(compute);
+      }
     };
-  }, [run, tf]);
+    compute(); // initial state (handles reduced-motion + reload mid-page)
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    // one-time nudge when the scanner first enters view (skipped for reduced-motion)
+    const el = rootRef.current;
+    let raf = 0;
+    let io: IntersectionObserver | null = null;
+    if (el) {
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            io?.disconnect();
+            const reduce = window.matchMedia?.(
+              "(prefers-reduced-motion: reduce)",
+            ).matches;
+            if (reduce) return;
+            const dur = 1150;
+            const target = 0.28;
+            let start = 0;
+            const step = (ts: number) => {
+              if (!start) start = ts;
+              const k = clamp01((ts - start) / dur);
+              // easeOutCubic
+              nudgeRef.current = target * (1 - Math.pow(1 - k, 3));
+              apply();
+              if (k < 1) raf = requestAnimationFrame(step);
+            };
+            raf = requestAnimationFrame(step);
+          }
+        },
+        { threshold: 0.4 },
+      );
+      io.observe(el);
+    }
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      io?.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [compute, apply]);
+
+  const evaluated = Math.round(progress * SCANNER_ROWS.length);
+  const done = progress >= 0.999;
+  const t = tallies(tf);
 
   function onTf(next: Timeframe) {
     if (next === tf) return;
     setTf(next);
     setSelected(null);
-    setProgress(0);
-    startedRef.current = true;
     rcTrack("timeframe_change", { tf: next });
-    // let state settle, then re-run with the explicit next timeframe
-    requestAnimationFrame(() => run(next));
   }
-
-  const evaluated = Math.round(progress * SCANNER_ROWS.length);
-  const done = progress >= 1;
-  const t = tallies(tf);
 
   function selectRow(i: number, v: Verdict) {
     if (i >= evaluated) return;
@@ -109,11 +150,7 @@ export function WatchlistScanner({ id }: { id?: string }) {
     <div className={styles.scanner} id={id} ref={rootRef}>
       <div className={styles.scannerHead}>
         <span className={styles.scannerTitle}>Watchlist · 10 charts</span>
-        <div
-          className={styles.tfToggle}
-          role="group"
-          aria-label="Timeframe"
-        >
+        <div className={styles.tfToggle} role="group" aria-label="Timeframe">
           {(["Daily", "Weekly"] as const).map((f) => (
             <button
               key={f}
@@ -174,30 +211,35 @@ export function WatchlistScanner({ id }: { id?: string }) {
               aria-expanded={selected === i}
               aria-label={
                 isEval
-                  ? `${r.symbol} ${r.name} — ${v}`
+                  ? `${r.symbol} ${r.name} — ${v}. Show reason.`
                   : `${r.symbol} ${r.name} — awaiting evaluation`
               }
             >
               <span className={styles.rowSym}>{r.symbol}</span>
               <span className={styles.rowName}>{r.name}</span>
-              <Sparkline
-                points={r.spark[tf]}
-                tone={isEval ? TONE[v] : "neutral"}
-              />
+              <Sparkline points={r.spark[tf]} tone={isEval ? TONE[v] : "neutral"} />
               {isEval ? (
                 <StateBadge verdict={v} />
               ) : (
-                <span className={styles.rowNeutralBadge}>— — —</span>
+                <span className={styles.rowNeutralBadge} aria-hidden="true">
+                  — — —
+                </span>
               )}
             </button>
           );
         })}
       </div>
 
+      {!done ? (
+        <p className={styles.scanHint} aria-hidden="true">
+          Scroll to filter
+        </p>
+      ) : null}
+
       <p className={styles.resultLine} aria-live="polite">
         {done
           ? `${SCANNER_ROWS.length} charts → ${deserving(tf)} deserve a closer look.`
-          : "Scanning your watchlist…"}
+          : `Scanning… ${evaluated} of ${SCANNER_ROWS.length} evaluated.`}
       </p>
 
       {selected !== null && selected < evaluated ? (
