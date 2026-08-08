@@ -13,21 +13,24 @@
   --surface-warm: #fffdf9;
   --ink: #1c2436; /* deep navy/graphite text */
   --ink-soft: #414a5e;
-  --ink-faint: #6b7386;
+  --ink-faint: #525b6e; /* AA on ivory + cream (>=4.5) */
   --line: #ece5d8; /* faint warm gray border */
   --line-strong: #ddd4c3;
 
-  --orange: #e8712d; /* primary action — living orange */
+  --orange: #e8712d; /* living orange — accents, borders, glow */
+  --orange-btn: #c14f15; /* primary button fill — white text AA (4.78) */
   --orange-ink: #ffffff;
   --orange-soft: #fbe7d6;
-  --teal: #1f9e94; /* context accent */
+  --teal: #1f9e94; /* context accent — borders / outlines / fills */
+  --teal-ink: #157468; /* teal TEXT — AA on ivory + teal-soft */
   --teal-soft: #dcf1ee;
 
-  --clear: #2f7d54; /* restrained forest green */
+  --clear: #276845; /* restrained forest green — AA on clear-soft */
   --clear-soft: #e0efe5;
-  --watch: #c2892b; /* warm ochre */
+  --watch: #8f5e0f; /* warm ochre — AA on watch-soft */
   --watch-soft: #f6ecd6;
-  --skip: #9aa0ab; /* soft stone gray */
+  --skip: #9aa0ab; /* soft stone gray — sparkline/dot */
+  --skip-ink: #5c6470; /* skip TEXT/badge — legible at full opacity */
   --skip-soft: #eef0f2;
 
   --field-teal: rgba(31, 158, 148, 0.06);
@@ -113,7 +116,7 @@
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--teal);
+  color: var(--teal-ink);
   font-weight: 500;
   margin: 0 0 var(--s-3);
 }
@@ -194,7 +197,7 @@
   outline-offset: 2px;
 }
 .btnPrimary {
-  background: var(--orange);
+  background: var(--orange-btn);
   color: var(--orange-ink);
   box-shadow: 0 1px 2px rgba(232, 113, 45, 0.3),
     0 10px 24px rgba(232, 113, 45, 0.22);
@@ -255,7 +258,7 @@
   border-color: rgba(194, 137, 43, 0.24);
 }
 .badgeSkip {
-  color: var(--skip);
+  color: var(--skip-ink);
   background: var(--skip-soft);
   border-color: rgba(154, 160, 171, 0.28);
 }
@@ -418,7 +421,7 @@
   font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--teal);
+  color: var(--teal-ink);
   background: var(--teal-soft);
   border: 1px solid rgba(31, 158, 148, 0.2);
   border-radius: var(--r-pill);
@@ -586,7 +589,7 @@
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--teal);
+  color: var(--teal-ink);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -871,7 +874,7 @@
   text-align: right;
 }
 .stStrong { color: var(--clear); }
-.stAcceptable { color: var(--teal); }
+.stAcceptable { color: var(--teal-ink); }
 .stUnresolved { color: var(--watch); }
 .stLimiting { color: var(--orange); }
 .stConflict { color: #b4442a; }
